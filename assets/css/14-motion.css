@@ -1,0 +1,31 @@
+/* CRTXMath — Kontrol mode animasi (full / lite / off) */
+/* ---- Kontrol Mode Animasi ---- */
+body.motion-lite .card, body.motion-lite .topbar, body.motion-lite #crtx-hud .hud-pill, body.motion-lite #crtx-hud .hud-gear {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+body.motion-lite .orbit, body.motion-lite .sun-corona, body.motion-lite .solar-star, body.motion-lite .hero-scroll span:after,
+body.motion-lite .live-dot { animation-play-state: paused !important; }
+
+body.motion-off *, body.motion-off *::before, body.motion-off *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+body.motion-off #space-canvas, body.motion-off .touch-ripple { display: none !important; }
+body.motion-off .card { background: rgba(6,9,18,.94) !important; }
+@media (prefers-reduced-motion: reduce) { #galaxy-loader { transition-duration: .01s; } }
+
+/* ---- Orbit planet: semua searah (tidak ada yang berbalik arah) + posisi awal tersebar agar elegan ---- */
+.orbit-one, .orbit-two, .orbit-three, .orbit-four, .orbit-five { animation-direction: normal !important; }
+.orbit-one { animation-delay: -3s !important; }
+.orbit-two { animation-delay: -8s !important; }
+.orbit-three { animation-delay: -17s !important; }
+.orbit-four { animation-delay: -11s !important; }
+.orbit-five { animation-delay: -34s !important; }
+body.motion-off .orbit-one { transform: translate(-50%,-50%) rotate(30deg); }
+body.motion-off .orbit-two { transform: translate(-50%,-50%) rotate(150deg); }
+body.motion-off .orbit-three { transform: translate(-50%,-50%) rotate(250deg); }
+body.motion-off .orbit-four { transform: translate(-50%,-50%) rotate(80deg); }
+body.motion-off .orbit-five { transform: translate(-50%,-50%) rotate(200deg); }
+
+/* Jarak tepi panel mode (agar isi tidak menempel ke tepi layar) */
+#view-calc > div[id^="mode-panel-"]:not(#mode-panel-home):not(#mode-panel-dukung) { box-sizing: border-box; width: 100%; max-width: 1100px; margin: 0 auto; padding: 22px clamp(14px, 6vw, 92px) 40px; }

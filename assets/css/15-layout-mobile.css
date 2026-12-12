@@ -1,0 +1,38 @@
+/* CRTXMath — Layout Android / HP (html.lm) */
+/* ===================== Layout Android / HP (html.lm) ===================== */
+html.lm { -webkit-text-size-adjust: 100%; }
+html.lm, html.lm body { overflow-x: hidden; max-width: 100%; }
+html.lmf body { max-width: 480px; margin: 0 auto; box-shadow: 0 0 0 1px rgba(148,163,184,.16), 0 0 60px rgba(0,0,0,.5); }
+html.lm .topbar { flex-wrap: wrap !important; justify-content: flex-start !important; min-height: 0 !important; padding: 8px 12px 0 !important; row-gap: 0; }
+html.lm .topbar:before { order: 0; margin: 0 !important; font-size: 17px !important; }
+html.lm .topbar:after { order: 1; position: static !important; margin: 0 auto 0 0 !important; font-size: 17px !important; }
+html.lm .topbar-actions { order: 2; }
+html.lm .tabs { order: 3; flex: 1 1 100%; gap: 6px !important; overflow-x: auto; white-space: nowrap; padding: 4px 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+html.lm .tabs::-webkit-scrollbar { display: none; }
+html.lm .tab, html.lm .anim-toggle-topbar, html.lm .haptic-toggle-topbar { flex: 0 0 auto; white-space: nowrap; font-size: 12px !important; min-height: 34px; padding: 6px 10px !important; }
+html.lm .menu-btn { min-width: 44px; min-height: 40px; }
+html.lm .mode-menu { max-width: calc(100vw - 24px); max-height: 85vh; }
+html.lm .menu-cat-btn { flex: 0 0 auto; white-space: nowrap; }
+html.lm body:has(.mode-menu-overlay:not(.hidden)) #crtx-hud { display: none; }
+html.lm .field-input, html.lm select, html.lm textarea, html.lm input[type=text], html.lm input[type=number], html.lm input[type=search], html.lm input[type=password] { font-size: 16px !important; max-width: 100%; box-sizing: border-box; }
+html.lm .solve-btn, html.lm .subtab, html.lm .mode-item, html.lm .menu-cat-btn { min-height: 44px; }
+html.lm .result-box, html.lm .result-line, html.lm .formula-hint, html.lm .ta-note { overflow-wrap: anywhere; word-break: break-word; }
+html.lm pre, html.lm .code-console { max-width: 100%; overflow-x: auto; }
+html.lm img, html.lm svg, html.lm iframe, html.lm video { max-width: 100%; }
+html.lm .explore-grid { grid-template-columns: 1fr !important; }
+html.lm .home-hero { grid-template-columns: 1fr !important; min-height: auto !important; padding: 36px 18px 40px !important; }
+html.lm .solar-stage { justify-self: center; width: min(100%, 360px); }
+html.lm .home-lower { padding-left: 16px; padding-right: 16px; }
+html.lm .dk-wrap { padding: 18px 14px 40px; }
+html.lm .ta-row h4 { flex-wrap: wrap; }
+html.lm #crtx-hud { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 20px); }
+html.lm #crtx-hud .hud-dt, html.lm #crtx-hud .hud-ct { display: none; }
+html.lm #crtx-hud .hud-fps { display: none; }
+html.lm #crtx-hud .hud-pill, html.lm #crtx-hud .hud-gear { height: 30px; opacity: .92; }
+html.lm body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+html.lm #crtx-zones, html.lm #crtx-zones.cz-center { left: 8px; right: 8px; width: auto; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); top: auto; transform: none; max-height: 62vh; }
+html.lm #crtx-settings { padding: 0; align-items: flex-end; }
+html.lm .cs-card { width: 100%; max-height: 90vh; border-radius: 20px 20px 0 0; }
+html.lm .cs-tabs { overflow-x: auto; white-space: nowrap; padding: 10px 12px 0; scrollbar-width: none; }
+html.lm .cs-tab { flex: 0 0 auto; }
+html.lm .cs-body { padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px)); }

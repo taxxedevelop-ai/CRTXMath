@@ -1,0 +1,29 @@
+/* CRTXMath — Layar loading galaxy */
+
+/* ---- Loading Screen Galaxy ---- */
+#galaxy-loader {
+  position: fixed; inset: 0; z-index: 99999;
+  background: radial-gradient(ellipse at 50% 46%, #121a45 0%, #080b21 52%, #02030a 100%);
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+  transition: opacity .9s ease, transform .9s cubic-bezier(.4,0,.2,1), visibility 0s linear .9s;
+}
+#galaxy-loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#galaxy-loader.gl-out { opacity: 0; transform: scale(1.3); visibility: hidden; pointer-events: none; }
+.gl-ui { position: absolute; left: 0; right: 0; bottom: max(7vh, 36px); text-align: center; padding: 0 24px; z-index: 2; }
+.gl-logo {
+  font-size: clamp(28px, 6.2vw, 54px); font-weight: 900; letter-spacing: .3em; padding-left: .3em;
+  color: #f4f7ff; text-shadow: 0 0 30px rgba(138,180,248,.55);
+  animation: glLogoIn 1.4s cubic-bezier(.16,1,.3,1) both;
+}
+.gl-logo span { background: linear-gradient(100deg,#91bdff 5%,#c4a1ff 60%,#f2b9e9); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.gl-sub { margin-top: 10px; min-height: 18px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #8fa2cc; animation: glLogoIn 1.6s .3s cubic-bezier(.16,1,.3,1) both; }
+.gl-bar { width: min(320px, 72vw); height: 4px; margin: 20px auto 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+.gl-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg,#38bdf8,#c084fc,#f2b9e9); box-shadow: 0 0 14px rgba(138,180,248,.9); }
+.gl-pct { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; color: #6f82ad; letter-spacing: .1em; }
+.gl-skip {
+  position: absolute; top: 16px; right: 16px; z-index: 3; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  font: 600 11px/1 -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .1em; color: #9db0d9;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(157,176,217,.25);
+}
+.gl-skip:hover { color: #fff; background: rgba(255,255,255,.12); }
+@keyframes glLogoIn { from { opacity: 0; transform: translateY(14px); letter-spacing: .6em; } to { opacity: 1; transform: none; } }

@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="assets/js/boot/layout-boot.js"></script>
+<link rel="icon" type="image/jpeg" href="assets/img/favicon.jpg">
+<title>CRTXMath — Kalkulator Kosmik Multi Mode</title>
+<script src="https://skulpt.org/js/skulpt.min.js" defer></script>
+<script src="https://skulpt.org/js/skulpt-stdlib.js" defer></script>
+<link rel="stylesheet" href="assets/css/01-foundation.css">
+<link rel="stylesheet" href="assets/css/02-calculator.css">
+<link rel="stylesheet" href="assets/css/03-panels.css">
+<link rel="stylesheet" href="assets/css/10-logo-data.css">
+<link rel="stylesheet" href="assets/css/11-galaxy-loader.css">
+<link rel="stylesheet" href="assets/css/12-hud-timezone.css">
+<link rel="stylesheet" href="assets/css/13-settings.css">
+<link rel="stylesheet" href="assets/css/14-motion.css">
+<link rel="stylesheet" href="assets/css/15-layout-mobile.css">
+<link rel="stylesheet" href="assets/css/16-glass-select.css">
+</head>
+<body>
+<!-- Loading Screen Galaxy -->
+<div id="galaxy-loader" role="status" aria-live="polite" aria-label="Memuat CRTXMath">
+  <canvas id="galaxy-canvas"></canvas>
+  <button type="button" class="gl-skip" id="gl-skip">LEWATI ›</button>
+  <div class="gl-ui">
+    <div class="gl-logo">CRTX<span>MATH</span></div>
+    <div class="gl-sub" id="gl-sub">Menyalakan bintang…</div>
+    <div class="gl-bar"><i id="gl-fill"></i></div>
+    <div class="gl-pct" id="gl-pct">0%</div>
+  </div>
+</div>
+<script src="assets/js/app/00-galaxy-loader.js"></script>
+
+<!-- Canvas Bergerak: Planet & Bintang Kosmik -->
+<canvas id="space-canvas"></canvas>
+
+<div class="card">
+
+  <div class="topbar">
+    <div class="tabs">
+      <button id="tab-calc" class="tab active" onclick="switchMainTab('calc')">Home</button>
+      <button id="tab-notes" class="tab" onclick="switchMode('notes')">Catatan</button>
+      <button id="tab-dukung" class="tab" onclick="switchMode('dukung')">💛 Dukung Developer</button>
+      <button id="tab-history" class="tab hidden" onclick="switchMainTab('history')">Riwayat (<span id="history-count">0</span>)</button>
+      <button id="anim-toggle-topbar" type="button" class="anim-toggle-topbar" onclick="toggleAnimasi()">🟢 Animasi: ON</button>
+      <button id="haptic-toggle-topbar" type="button" class="haptic-toggle-topbar" onclick="toggleHaptic()">🔊 Sentuh: ON</button>
+    </div>
+    <div class="topbar-actions">
+      <button id="download-btn" class="menu-btn hidden" onclick="downloadSelfHtml()" title="Unduh kode dari Editor Kode">⬇️</button>
+      <button id="menu-btn" class="menu-btn hidden" onclick="toggleModeMenu(event)">☰</button>
+    </div>
+  </div>
+
+  <div id="mode-menu-overlay" class="mode-menu-overlay hidden" onclick="closeModeMenu(event)">
+    <div class="mode-menu" onclick="event.stopPropagation()">
+      <div class="mode-menu-title">Pilih Mode Kalkulator</div>
+      <button id="anim-toggle-btn" type="button" class="anim-toggle-btn" onclick="toggleAnimasi()">🟢 Animasi: ON</button>
+      <div class="menu-category-tabs">
+        <button class="menu-cat-btn active" data-cat="matematika" onclick="switchMenuCategory('matematika')">📐 Matematika</button>
+        <button class="menu-cat-btn" data-cat="ipa" onclick="switchMenuCategory('ipa')">🔬 IPA</button>
+        <button class="menu-cat-btn" data-cat="tik" onclick="switchMenuCategory('tik')">💻 TIK</button>
+        <button class="menu-cat-btn" data-cat="bahasa" onclick="switchMenuCategory('bahasa')">📚 Bahasa</button>
+        <button class="menu-cat-btn" data-cat="ips" onclick="switchMenuCategory('ips')">🌍 IPS</button>
+      </div>
+      <div id="menu-category-matematika">
+        <button class="mode-item current" data-mode="home" onclick="switchMode('home')">🏠 Home</button>
+        <button class="mode-item" data-mode="standar" onclick="switchMode('standar')">🧮 Standar</button>
+        <button class="mode-item" data-mode="konversi" onclick="switchMode('konversi')">💱 Konversi Mata Uang</button>
+        <button class="mode-item" data-mode="aljabar" onclick="switchMode('aljabar')">🔤 Aljabar</button>
+        <button class="mode-item" data-mode="pertidaksamaan" onclick="switchMode('pertidaksamaan')">≠ Pertidaksamaan</button>
+        <button class="mode-item" data-mode="aritmetika" onclick="switchMode('aritmetika')">💰 Aritmetika Sosial</button>
+        <button class="mode-item" data-mode="pythagoras" onclick="switchMode('pythagoras')">📐 Pythagoras</button>
+        <button class="mode-item" data-mode="barisan" onclick="switchMode('barisan')">🔢 Barisan &amp; Deret</button>
+        <button class="mode-item" data-mode="kalkulus" onclick="switchMode('kalkulus')">∫ Kalkulus</button>
+        <button class="mode-item" data-mode="eksponen" onclick="switchMode('eksponen')">aⁿ Eksponen</button>
+        <button class="mode-item" data-mode="logaritma" onclick="switchMode('logaritma')">log Logaritma</button>
+        <button class="mode-item" data-mode="matriks" onclick="switchMode('matriks')">⊞ Matriks</button>
+        <button class="mode-item" data-mode="vektor" onclick="switchMode('vektor')">→v Vektor</button>
+        <button class="mode-item" data-mode="kesebangunan" onclick="switchMode('kesebangunan')">≅ Kesebangunan</button>
+        <button class="mode-item" data-mode="trigonometri" onclick="switchMode('trigonometri')">∠ Trigonometri</button>
+        <button class="mode-item" data-mode="statistika" onclick="switchMode('statistika')">📊 Statistika &amp; Peluang</button>
+        <button class="mode-item" data-mode="datar" onclick="switchMode('datar')">🔺 Bangun Datar</button>
+        <button class="mode-item" data-mode="ruang" onclick="switchMode('ruang')">🧊 Bangun Ruang</button>
+      </div>
+      <div id="menu-category-ipa" class="hidden">
+        <button class="mode-item" data-mode="fisika" onclick="switchMode('fisika')">⚛️ Fisika</button>
+        <button class="mode-item" data-mode="kimia" onclick="switchMode('kimia')">🧪 Kimia</button>
+      </div>
+      <div id="menu-category-tik" class="hidden">
+        <button class="mode-item" data-mode="informatika" onclick="switchMode('informatika')">💻 Informatika</button>
+        <button class="mode-item" data-mode="bahasapemrograman" onclick="switchMode('bahasapemrograman')">⌨️ Bahasa Pemrograman</button>
+        <button class="mode-item" data-mode="bkomputasional" onclick="switchMode('bkomputasional')">🧩 Berpikir Komputasional</button>
+        <button class="mode-item" data-mode="analisisdata" onclick="switchMode('analisisdata')">📊 Analisis Data &amp; AI</button>
+        <button class="mode-item" data-mode="keamanansiber" onclick="switchMode('keamanansiber')">🔒 Keamanan Siber</button>
+        <button class="mode-item" data-mode="dsi" onclick="switchMode('dsi')">🌐 Dampak Sosial Informatika</button>
+        <button class="mode-item" data-mode="editorkode" onclick="switchMode('editorkode')">👨‍💻 Editor Kode</button>
+        <button class="mode-item" data-mode="teksangka" onclick="switchMode('teksangka')">🔢 Teks ↔ Angka (Kode Komputer)</button>
+      </div>
+      <div id="menu-category-bahasa" class="hidden">
+        <button class="mode-item" data-mode="bindo" onclick="switchMode('bindo')">📝 Bahasa Indonesia</button>
+        <button class="mode-item" data-mode="binggris" onclick="switchMode('binggris')">🇬🇧 Bahasa Inggris</button>
+        <button class="mode-item" data-mode="kamus" onclick="switchMode('kamus')">📖 Kamus &amp; Translate</button>
+        <button class="mode-item" data-mode="bjepang" onclick="switchMode('bjepang')">🇯🇵 Bahasa Jepang</button>
+      </div>
+      <div id="menu-category-ips" class="hidden">
+        <button class="mode-item" data-mode="ips" onclick="switchMode('ips')">💹 Ekonomi</button>
+        <button class="mode-item" data-mode="geografi" onclick="switchMode('geografi')">🗺️ Geografi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VIEW: KALKULATOR ============ -->
+  <div id="view-calc" class="view">
+
+    <!-- MODE: HOME -->
+    <div id="mode-panel-home">
+      <section class="home-hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> RUANG BELAJAR INTERAKTIF</div>
+          <h1 class="home-title">Jelajahi ilmu<br><span>di seluruh semesta.</span></h1>
+          <p class="home-desc">Temukan cara baru memahami matematika, sains, dan teknologi. Pilih alat belajar yang kamu butuhkan dan mulai bereksplorasi.</p>
+          <div class="home-btn-row">
+            <button type="button" class="home-start-btn" onclick="animateBtnClick(this); switchMode('standar')">Mulai belajar <span>↗</span></button>
+            <button type="button" class="home-join-btn" onclick="animateBtnClick(this); toggleModeMenu(event)"><span class="grid-icon">▦</span> Jelajahi semua mode</button>
+          </div>
+          <div class="hero-note"><span class="note-star">✦</span> 30+ alat belajar dalam satu tempat <span class="note-sep">·</span> Gratis untuk dijelajahi</div>
+        </div>
+        <div class="solar-stage" aria-label="Ilustrasi tata surya dengan orbit planet bergerak">
+          <div class="space-haze haze-one"></div><div class="space-haze haze-two"></div>
+          <div class="orbit orbit-one"><span class="orbit-planet planet-mercury"></span></div>
+          <div class="orbit orbit-two"><span class="orbit-planet planet-venus"></span></div>
+          <div class="orbit orbit-three"><span class="orbit-planet planet-earth"><i></i></span></div>
+          <div class="orbit orbit-four"><span class="orbit-planet planet-mars"></span></div>
+          <div class="orbit orbit-five"><span class="orbit-planet planet-saturn"><i></i></span></div>
+          <div class="sun-core"><span class="sun-corona"></span><span class="sun-face"></span></div>
+          <span class="solar-star star-a">✦</span><span class="solar-star star-b">·</span><span class="solar-star star-c">✧</span><span class="solar-star star-d">·</span>
+          <div class="planet-caption caption-earth"><span></span> BUMI <small>1 AU</small></div>
+          <div class="planet-caption caption-saturn"><span></span> SATURN <small>9.5 AU</small></div>
+        </div>
+        <div class="hero-scroll"><span></span> GULIR UNTUK MENJELAJAH</div>
+      </section>
+      <section class="home-lower">
+        <div class="section-heading"><div><span class="section-kicker">MULAI DARI SINI</span><h2>Ruang eksplorasi</h2></div><button class="all-modes-link" onclick="toggleModeMenu(event)">Lihat semua mode <span>→</span></button></div>
+        <div class="explore-grid">
+          <button class="explore-card card-blue" onclick="switchMode('standar')"><span class="explore-icon">∑</span><span class="explore-copy"><b>Kalkulator</b><small>Hitung dengan cepat dan mudah</small></span><span class="explore-arrow">↗</span></button>
+          <button class="explore-card card-purple" onclick="switchMode('aljabar')"><span class="explore-icon">x²</span><span class="explore-copy"><b>Matematika</b><small>Aljabar, geometri, dan lainnya</small></span><span class="explore-arrow">↗</span></button>
+          <button class="explore-card card-cyan" onclick="switchMode('fisika')"><span class="explore-icon">⚛</span><span class="explore-copy"><b>Sains &amp; teknologi</b><small>Fisika, kimia, dan informatika</small></span><span class="explore-arrow">↗</span></button>
+          <button class="explore-card card-orange" onclick="switchMode('kamus')"><span class="explore-icon">文</span><span class="explore-copy"><b>Bahasa</b><small>Belajar dan terjemahkan kata</small></span><span class="explore-arrow">↗</span></button>
+        </div>
+        <div class="home-footer"><span>CRTX<span>Math</span></span><small>Belajar tanpa batas, sejauh semesta.</small><div class="footer-status"><i></i> SEMUA SISTEM BERJALAN</div></div>
+      </section>
+    </div>
+
+    <!-- MODE: CATATAN -->
+    <section id="mode-panel-notes" class="hidden notes-panel">
+      <header id="notes-header" class="notes-header"><div><span class="notes-kicker">RUANG CATATAN PRIBADI</span><h1>Catatan</h1><p>Simpan ide, rencana, dan hal yang perlu diingat. Catatan tersimpan di browser perangkat ini.</p></div><button id="notes-lock-button" class="notes-lock-button" type="button" onclick="lockNotes()">🔒 Kunci catatan</button><button id="notes-vault-download-button" class="notes-lock-button hidden" type="button" onclick="downloadNotesVault()">⬇ Unduh brankas</button><button class="note-add-button" type="button" onclick="openNotesChooser()"><span>＋</span> Catatan baru</button></header>
+      <div id="notes-security-gate" class="notes-security-gate hidden"></div><input id="notes-vault-file-input" type="file" accept=".crtxvault,.json,application/json" class="hidden" onchange="handleNotesVaultFileInput(event)"><div id="notes-workspace" class="notes-workspace">
+        <aside class="notes-sidebar"><div class="notes-sidebar-head"><div><b>Catatan saya</b><small id="notes-count">0 catatan</small></div><button type="button" class="notes-plus" aria-label="Tambah catatan" title="Tambah catatan" onclick="openNotesChooser()">＋</button></div>
+          <label class="notes-filter-label" for="notes-filter">Tampilkan</label><select id="notes-filter" class="notes-filter" onchange="renderNotesList()"><option value="all">Semua catatan</option><option value="daily">Harian</option><option value="shopping">Daftar belanja</option><option value="task">Tugas</option><option value="work">Kerjaan</option><option value="custom">Isi sendiri</option></select>
+          <div id="notes-list" class="notes-list"></div>
+        </aside>
+        <main id="notes-editor" class="notes-editor empty-notes"><div class="notes-empty-icon">✎</div><h2>Mulai dari satu catatan</h2><p>Pilih catatan di daftar atau tekan tombol + untuk membuat yang baru.</p><button type="button" class="note-empty-cta" onclick="openNotesChooser()">＋ Buat catatan</button></main>
+      </div>
+    </section>
+    <div id="notes-chooser" class="notes-modal hidden" role="presentation" onclick="if(event.target===this)closeNotesChooser()">
+      <section class="notes-chooser-card" role="dialog" aria-modal="true" aria-labelledby="notes-chooser-title"><button class="notes-modal-close" type="button" aria-label="Tutup" onclick="closeNotesChooser()">×</button>
+        <div id="notes-type-picker"><span class="notes-kicker">CATATAN BARU</span><h2 id="notes-chooser-title">Mau mencatat apa?</h2><p>Pilih jenisnya. Setiap catatan dibuat terpisah dan bisa dibuka kembali.</p><div class="notes-type-grid">
+          <button type="button" class="notes-type-option" onclick="createNote('daily')"><span>☀</span><b>Harian</b><small>Jurnal dan catatan sehari-hari</small></button>
+          <button type="button" class="notes-type-option" onclick="createNote('shopping')"><span>🛒</span><b>Daftar belanja</b><small>Barang yang perlu dibeli</small></button>
+          <button type="button" class="notes-type-option" onclick="createNote('task')"><span>✓</span><b>Tugas</b><small>Hal yang perlu diselesaikan</small></button>
+          <button type="button" class="notes-type-option" onclick="createNote('work')"><span>▤</span><b>Kerjaan</b><small>Catatan dan rencana kerja</small></button>
+          <button type="button" class="notes-type-option notes-type-custom" onclick="showCustomNoteForm()"><span>✎</span><b>Isi sendiri</b><small>Tentukan nama kategorinya</small></button>
+        </div></div>
+        <form id="notes-custom-form" class="notes-custom-form hidden" onsubmit="submitCustomNote(event)"><span class="notes-kicker">KATEGORI SENDIRI</span><h2>Beri nama kategorinya</h2><label for="notes-custom-category">Nama kategori</label><input id="notes-custom-category" maxlength="32" placeholder="Contoh: Ide, Kuliah, Resep" required><div class="notes-form-actions"><button type="button" class="notes-secondary" onclick="showNotesTypePicker()">Kembali</button><button type="submit" class="notes-primary">Buat catatan →</button></div></form>
+      </section>
+    </div>
+
+
+    <div id="notes-recovery-modal" class="notes-modal hidden" role="presentation">
+      <section class="notes-chooser-card notes-recovery-card" role="dialog" aria-modal="true" aria-labelledby="notes-recovery-title">
+        <span class="notes-kicker">KODE PEMULIHAN SEKALI TAMPIL</span><h2 id="notes-recovery-title">Simpan kode ini di tempat aman</h2>
+        <p>Jika lupa sandi, kode ini dapat membuka kembali catatan dan membuat sandi baru. Kode tidak disimpan di halaman ini.</p>
+        <code id="notes-recovery-code" class="notes-recovery-code"></code>
+        <div class="notes-form-actions"><button type="button" class="notes-secondary" onclick="copyNotesRecoveryCode()">Salin kode</button><button type="button" class="notes-primary" onclick="confirmNotesRecoverySaved()">Saya sudah menyimpannya</button></div>
+      </section>
+    </div>
+    <div id="notes-recovery-choice-modal" class="notes-modal hidden" role="presentation">
+      <section class="notes-chooser-card notes-recovery-card" role="dialog" aria-modal="true" aria-labelledby="notes-recovery-choice-title">
+        <span class="notes-kicker">PANDUAN CS · KODE COCOK</span><h2 id="notes-recovery-choice-title">Catatan berhasil dipulihkan</h2>
+        <p>Sandi lama tidak dapat ditampilkan karena tidak pernah disimpan. Kamu bisa membuat sandi baru sekarang, atau lanjut tanpa mengganti dan gunakan kode pemulihan ini lagi saat membuka catatan berikutnya.</p>
+        <div id="notes-recovery-choice-error" class="notes-gate-message" aria-live="polite"></div><div id="notes-recovery-choice-actions" class="notes-form-actions"><button type="button" class="notes-secondary" onclick="unlockRecoveredNotes(false)">Jangan ganti sekarang</button><button type="button" class="notes-primary" onclick="showRecoveredPasswordForm()">Buat sandi baru</button></div>
+        <form id="notes-recovery-reset-form" class="notes-custom-form hidden" onsubmit="unlockRecoveredNotes(true,event)"><label for="notes-new-password">Sandi baru (minimal 8 karakter)</label><input id="notes-new-password" type="password" minlength="8" autocomplete="new-password" required><label for="notes-new-password-confirm">Ulangi sandi baru</label><input id="notes-new-password-confirm" type="password" minlength="8" autocomplete="new-password" required><div class="notes-form-actions"><button type="button" class="notes-secondary" onclick="showRecoveredPasswordChoice()">Kembali</button><button class="notes-primary" type="submit">Simpan sandi baru</button></div></form>
+      </section>
+    </div>
+    <!-- MODE: STANDAR -->
+    <div id="mode-panel-standar" class="hidden">
+      <div class="screen">
+        <div id="expression">0</div>
+        <div id="preview">&nbsp;</div>
+      </div>
+      <div class="screen-tools">
+        <span>Cosmic Calculator</span>
+        <span style="font-size:11px;color:#64748b;">by Corrtaxxe</span>
+      </div>
+      <div class="pad">
+        <button class="key key-mem" onclick="memClear()">mc</button>
+        <button class="key key-mem" onclick="memAdd()">m+</button>
+        <button class="key key-mem" onclick="memSub()">m−</button>
+        <button class="key key-mem" onclick="memRecall()">mr</button>
+
+        <button class="key key-func" onclick="clearAll()">AC</button>
+        <button class="key key-func" onclick="backspace()">←</button>
+        <button class="key key-func" onclick="toggleSign()">+/−</button>
+        <button class="key key-op" onclick="appendOp('÷')">÷</button>
+
+        <button class="key" onclick="appendNum('7')">7</button>
+        <button class="key" onclick="appendNum('8')">8</button>
+        <button class="key" onclick="appendNum('9')">9</button>
+        <button class="key key-op" onclick="appendOp('×')">×</button>
+
+        <button class="key" onclick="appendNum('4')">4</button>
+        <button class="key" onclick="appendNum('5')">5</button>
+        <button class="key" onclick="appendNum('6')">6</button>
+        <button class="key key-op" onclick="appendOp('−')">−</button>
+
+        <button class="key" onclick="appendNum('1')">1</button>
+        <button class="key" onclick="appendNum('2')">2</button>
+        <button class="key" onclick="appendNum('3')">3</button>
+        <button class="key key-op" onclick="appendOp('+')">+</button>
+
+        <button class="key key-func" onclick="appendPercent()">%</button>
+        <button class="key" onclick="appendNum('0')">0</button>
+        <button class="key" onclick="appendDot()">,</button>
+        <button class="key key-equals" onclick="doEquals()">=</button>
+      </div>
+    </div>
+
+    <!-- MODE: KONVERSI MATA UANG -->
+    <div id="mode-panel-konversi" class="hidden">
+      <div class="formula-hint">Konversi kurs real-time via API <a href="https://www.exchangerate-api.com" target="_blank" style="color:#8ab4f8">exchangerate-api.com</a>. Masukkan API key gratis untuk konversi online.</div>
+      <div class="field-label">API Key</div>
+      <input id="cv-apikey" class="field-input" type="text" placeholder="Tempel API key kamu di sini">
+      <div class="field-label">Jumlah</div>
+      <input id="cv-amount" class="field-input" type="number" placeholder="cth: 100">
+      <div class="row2">
+        <div>
+          <div class="field-label">Dari</div>
+          <select id="cv-from" class="field-input">
+            <option value="IDR">IDR — Rupiah</option>
+            <option value="USD" selected>USD — Dolar AS</option>
+            <option value="EUR">EUR — Euro</option>
+            <option value="JPY">JPY — Yen Jepang</option>
+            <option value="GBP">GBP — Poundsterling</option>
+            <option value="SGD">SGD — Dolar Singapura</option>
+            <option value="AUD">AUD — Dolar Australia</option>
+            <option value="CNY">CNY — Yuan Tiongkok</option>
+            <option value="KRW">KRW — Won Korea</option>
+            <option value="MYR">MYR — Ringgit Malaysia</option>
+            <option value="SAR">SAR — Riyal Saudi</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label">Ke</div>
+          <select id="cv-to" class="field-input">
+            <option value="IDR" selected>IDR — Rupiah</option>
+            <option value="USD">USD — Dolar AS</option>
+            <option value="EUR">EUR — Euro</option>
+            <option value="JPY">JPY — Yen Jepang</option>
+            <option value="GBP">GBP — Poundsterling</option>
+            <option value="SGD">SGD — Dolar Singapura</option>
+            <option value="AUD">AUD — Dolar Australia</option>
+            <option value="CNY">CNY — Yuan Tiongkok</option>
+            <option value="KRW">KRW — Won Korea</option>
+            <option value="MYR">MYR — Ringgit Malaysia</option>
+            <option value="SAR">SAR — Riyal Saudi</option>
+          </select>
+        </div>
+      </div>
+      <button class="solve-btn" onclick="solveKonversiMataUang()">Konversi</button>
+      <div id="cv-result" class="result-box"></div>
+    </div>
+
+    <!-- MODE: ALJABAR -->
+    <div id="mode-panel-aljabar" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="linear" onclick="switchSub('aljabar','linear')">Linear</button>
+        <button class="subtab" data-sub="kuadrat" onclick="switchSub('aljabar','kuadrat')">Kuadrat</button>
+        <button class="subtab" data-sub="spldv" onclick="switchSub('aljabar','spldv')">SPLDV</button>
+        <button class="subtab" data-sub="spltv" onclick="switchSub('aljabar','spltv')">SPLTV</button>
+      </div>
+      <div id="aljabar-linear">
+        <div class="formula-hint">Bentuk: a·x + b = c</div>
+        <div class="row2">
+          <div><div class="field-label">a</div><input id="al-a" class="field-input" type="number" placeholder="cth: 2"></div>
+          <div><div class="field-label">b</div><input id="al-b" class="field-input" type="number" placeholder="cth: 3"></div>
+          <div><div class="field-label">c</div><input id="al-c" class="field-input" type="number" placeholder="cth: 11"></div>
+        </div>
+        <button class="solve-btn" onclick="solveLinear()">Hitung x</button>
+        <div id="al-linear-result" class="result-box"></div>
+        <button id="al-linear-steps-toggle" class="steps-toggle" onclick="toggleSteps('al-linear-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="al-linear-steps" class="steps-box"></div>
+      </div>
+      <div id="aljabar-kuadrat" class="hidden">
+        <div class="formula-hint">Bentuk: a·x² + b·x + c = 0</div>
+        <div class="row2">
+          <div><div class="field-label">a</div><input id="ak-a" class="field-input" type="number" placeholder="cth: 1"></div>
+          <div><div class="field-label">b</div><input id="ak-b" class="field-input" type="number" placeholder="cth: -3"></div>
+          <div><div class="field-label">c</div><input id="ak-c" class="field-input" type="number" placeholder="cth: 2"></div>
+        </div>
+        <button class="solve-btn" onclick="solveKuadrat()">Hitung Akar</button>
+        <div id="ak-result" class="result-box"></div>
+        <button id="ak-steps-toggle" class="steps-toggle" onclick="toggleSteps('ak-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ak-steps" class="steps-box"></div>
+      </div>
+      <div id="aljabar-spldv" class="hidden">
+        <div class="formula-hint">Bentuk: a₁x + b₁y = c₁ &nbsp;dan&nbsp; a₂x + b₂y = c₂</div>
+        <div class="field-label">Persamaan 1</div>
+        <div class="row2">
+          <div><div class="field-label">a₁</div><input id="sd-a1" class="field-input" type="number" placeholder="cth: 2"></div>
+          <div><div class="field-label">b₁</div><input id="sd-b1" class="field-input" type="number" placeholder="cth: 3"></div>
+          <div><div class="field-label">c₁</div><input id="sd-c1" class="field-input" type="number" placeholder="cth: 12"></div>
+        </div>
+        <div class="field-label">Persamaan 2</div>
+        <div class="row2">
+          <div><div class="field-label">a₂</div><input id="sd-a2" class="field-input" type="number" placeholder="cth: 1"></div>
+          <div><div class="field-label">b₂</div><input id="sd-b2" class="field-input" type="number" placeholder="cth: -1"></div>
+          <div><div class="field-label">c₂</div><input id="sd-c2" class="field-input" type="number" placeholder="cth: 1"></div>
+        </div>
+        <button class="solve-btn" onclick="solveSPLDV()">Hitung x dan y</button>
+        <div id="sd-result" class="result-box"></div>
+        <button id="sd-steps-toggle" class="steps-toggle" onclick="toggleSteps('sd-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="sd-steps" class="steps-box"></div>
+      </div>
+      <div id="aljabar-spltv" class="hidden">
+        <div class="formula-hint">Bentuk: a₁x+b₁y+c₁z=d₁, a₂x+b₂y+c₂z=d₂, a₃x+b₃y+c₃z=d₃</div>
+        <div class="field-label">Persamaan 1</div>
+        <div class="row2">
+          <div><div class="field-label">a₁</div><input id="st-a1" class="field-input" type="number" placeholder="1"></div>
+          <div><div class="field-label">b₁</div><input id="st-b1" class="field-input" type="number" placeholder="1"></div>
+          <div><div class="field-label">c₁</div><input id="st-c1" class="field-input" type="number" placeholder="1"></div>
+          <div><div class="field-label">d₁</div><input id="st-d1" class="field-input" type="number" placeholder="6"></div>
+        </div>
+        <div class="field-label">Persamaan 2</div>
+        <div class="row2">
+          <div><div class="field-label">a₂</div><input id="st-a2" class="field-input" type="number" placeholder="2"></div>
+          <div><div class="field-label">b₂</div><input id="st-b2" class="field-input" type="number" placeholder="-1"></div>
+          <div><div class="field-label">c₂</div><input id="st-c2" class="field-input" type="number" placeholder="1"></div>
+          <div><div class="field-label">d₂</div><input id="st-d2" class="field-input" type="number" placeholder="3"></div>
+        </div>
+        <div class="field-label">Persamaan 3</div>
+        <div class="row2">
+          <div><div class="field-label">a₃</div><input id="st-a3" class="field-input" type="number" placeholder="1"></div>
+          <div><div class="field-label">b₃</div><input id="st-b3" class="field-input" type="number" placeholder="1"></div>
+          <div><div class="field-label">c₃</div><input id="st-c3" class="field-input" type="number" placeholder="-1"></div>
+          <div><div class="field-label">d₃</div><input id="st-d3" class="field-input" type="number" placeholder="0"></div>
+        </div>
+        <button class="solve-btn" onclick="solveSPLTV()">Hitung x, y, dan z</button>
+        <div id="st-result" class="result-box"></div>
+        <button id="st-steps-toggle" class="steps-toggle" onclick="toggleSteps('st-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="st-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: PERTIDAKSAMAAN -->
+    <div id="mode-panel-pertidaksamaan" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="linear" onclick="switchSub('pertidaksamaan','linear')">Linear</button>
+        <button class="subtab" data-sub="kuadrat" onclick="switchSub('pertidaksamaan','kuadrat')">Kuadrat</button>
+      </div>
+      <div id="pertidaksamaan-linear">
+        <div class="formula-hint">Bentuk umum: px + q [relasi] sx + t</div>
+        <div class="row2">
+          <div><div class="field-label">p</div><input id="ptl-p" class="field-input" type="number" placeholder="cth: 3"></div>
+          <div><div class="field-label">q</div><input id="ptl-q" class="field-input" type="number" placeholder="cth: 5"></div>
+        </div>
+        <div class="field-label">Relasi</div>
+        <select id="ptl-rel" class="field-input">
+          <option value="<">&lt; (kurang dari)</option>
+          <option value=">">&gt; (lebih dari)</option>
+          <option value="<=">≤ (kurang dari sama dengan)</option>
+          <option value=">=">≥ (lebih dari sama dengan)</option>
+        </select>
+        <div class="row2">
+          <div><div class="field-label">s</div><input id="ptl-s" class="field-input" type="number" placeholder="cth: 1"></div>
+          <div><div class="field-label">t</div><input id="ptl-t" class="field-input" type="number" placeholder="cth: 11"></div>
+        </div>
+        <button class="solve-btn" onclick="solvePertidaksamaanLinear()">Cari Solusi x</button>
+        <div id="ptl-result" class="result-box"></div>
+        <button id="ptl-steps-toggle" class="steps-toggle" onclick="toggleSteps('ptl-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ptl-steps" class="steps-box"></div>
+      </div>
+      <div id="pertidaksamaan-kuadrat" class="hidden">
+        <div class="formula-hint">Bentuk umum: ax² + bx + c [relasi] 0</div>
+        <div class="row2">
+          <div><div class="field-label">a</div><input id="ptk-a" class="field-input" type="number" placeholder="cth: 1"></div>
+          <div><div class="field-label">b</div><input id="ptk-b" class="field-input" type="number" placeholder="cth: -5"></div>
+        </div>
+        <div class="field-label">c</div>
+        <input id="ptk-c" class="field-input" type="number" placeholder="cth: 6">
+        <div class="field-label">Relasi</div>
+        <select id="ptk-rel" class="field-input">
+          <option value="<">&lt; 0 (kurang dari)</option>
+          <option value=">">&gt; 0 (lebih dari)</option>
+          <option value="<=">≤ 0 (kurang dari sama dengan)</option>
+          <option value=">=">≥ 0 (lebih dari sama dengan)</option>
+        </select>
+        <button class="solve-btn" onclick="solvePertidaksamaanKuadrat()">Cari Solusi x</button>
+        <div id="ptk-result" class="result-box"></div>
+        <button id="ptk-steps-toggle" class="steps-toggle" onclick="toggleSteps('ptk-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ptk-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: ARITMETIKA SOSIAL -->
+    <div id="mode-panel-aritmetika" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="untungrugi" onclick="switchSub('aritmetika','untungrugi')">Untung &amp; Rugi</button>
+        <button class="subtab" data-sub="diskon" onclick="switchSub('aritmetika','diskon')">Diskon</button>
+        <button class="subtab" data-sub="pajak" onclick="switchSub('aritmetika','pajak')">Pajak</button>
+        <button class="subtab" data-sub="bruto" onclick="switchSub('aritmetika','bruto')">Bruto/Neto/Tara</button>
+        <button class="subtab" data-sub="bunga" onclick="switchSub('aritmetika','bunga')">Bunga</button>
+      </div>
+      <div id="aritmetika-untungrugi">
+        <div class="field-label">Pilih yang Diketahui</div>
+        <select id="asur-select" class="field-input" onchange="renderUntungRugiFields()">
+          <option value="untungRugi">Harga Beli &amp; Harga Jual → Untung/Rugi</option>
+          <option value="cariHJ">Harga Beli &amp; Persen Untung/Rugi → Harga Jual</option>
+          <option value="cariHB">Harga Jual &amp; Persen Untung/Rugi → Harga Beli</option>
+        </select>
+        <div id="asur-fields"></div>
+        <button class="solve-btn" onclick="solveUntungRugi()">Hitung</button>
+        <div id="asur-result" class="result-box"></div>
+        <button id="asur-steps-toggle" class="steps-toggle" onclick="toggleSteps('asur-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="asur-steps" class="steps-box"></div>
+      </div>
+      <div id="aritmetika-diskon" class="hidden">
+        <div class="formula-hint">Diskon tunggal atau bertingkat. Kosongkan Diskon 2 jika hanya satu diskon.</div>
+        <div class="field-label">Harga Awal</div>
+        <input id="asd-harga" class="field-input" type="number" placeholder="cth: 200000">
+        <div class="row2">
+          <div><div class="field-label">Diskon 1 (%)</div><input id="asd-d1" class="field-input" type="number" placeholder="cth: 20"></div>
+          <div><div class="field-label">Diskon 2 (%) — opsional</div><input id="asd-d2" class="field-input" type="number" placeholder="cth: 10"></div>
+        </div>
+        <button class="solve-btn" onclick="solveDiskon()">Hitung</button>
+        <div id="asd-result" class="result-box"></div>
+        <button id="asd-steps-toggle" class="steps-toggle" onclick="toggleSteps('asd-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="asd-steps" class="steps-box"></div>
+      </div>
+      <div id="aritmetika-pajak" class="hidden">
+        <div class="field-label">Pilih yang Diketahui</div>
+        <select id="asp-select" class="field-input" onchange="renderPajakFields()">
+          <option value="hitungPajak">Harga &amp; Persen Pajak → Total Bayar</option>
+          <option value="cariSebelumPajak">Total Bayar (sudah kena pajak) &amp; Persen Pajak → Harga Semula</option>
+        </select>
+        <div id="asp-fields"></div>
+        <button class="solve-btn" onclick="solvePajak()">Hitung</button>
+        <div id="asp-result" class="result-box"></div>
+        <button id="asp-steps-toggle" class="steps-toggle" onclick="toggleSteps('asp-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="asp-steps" class="steps-box"></div>
+      </div>
+      <div id="aritmetika-bruto" class="hidden">
+        <div class="formula-hint">Bruto = Neto + Tara. Kosongkan tepat 1 kolom yang ingin dicari.</div>
+        <div class="field-label">Bruto (berat kotor)</div>
+        <input id="asb-bruto" class="field-input" type="number" placeholder="cth: 50">
+        <div class="field-label">Neto (berat bersih)</div>
+        <input id="asb-neto" class="field-input" type="number" placeholder="cth: 48">
+        <div class="field-label">Tara (berat kemasan)</div>
+        <input id="asb-tara" class="field-input" type="number" placeholder="kosongkan utk dicari">
+        <button class="solve-btn" onclick="solveBrutoNetoTara()">Hitung</button>
+        <div id="asb-result" class="result-box"></div>
+        <button id="asb-steps-toggle" class="steps-toggle" onclick="toggleSteps('asb-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="asb-steps" class="steps-box"></div>
+      </div>
+      <div id="aritmetika-bunga" class="hidden">
+        <div class="field-label">Jenis Bunga</div>
+        <select id="asbg-select" class="field-input">
+          <option value="tunggal">Bunga Tunggal</option>
+          <option value="majemuk">Bunga Majemuk</option>
+        </select>
+        <div class="field-label">Modal Awal</div>
+        <input id="asbg-modal" class="field-input" type="number" placeholder="cth: 1000000">
+        <div class="row2">
+          <div><div class="field-label">Suku Bunga (%)</div><input id="asbg-r" class="field-input" type="number" placeholder="cth: 5"></div>
+          <div><div class="field-label">Lama Periode</div><input id="asbg-t" class="field-input" type="number" placeholder="cth: 3"></div>
+        </div>
+        <button class="solve-btn" onclick="solveBunga()">Hitung</button>
+        <div id="asbg-result" class="result-box"></div>
+        <button id="asbg-steps-toggle" class="steps-toggle" onclick="toggleSteps('asbg-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="asbg-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: PYTHAGORAS -->
+    <div id="mode-panel-pythagoras" class="hidden">
+      <div class="formula-hint">a² + b² = c² &nbsp;(sisi miring c harus lebih panjang dari sisi tegak a dan b). Kosongkan 1 yang dicari.</div>
+      <div class="field-label">Sisi a</div>
+      <input id="py-a" class="field-input" type="number" placeholder="kosongkan jika dicari">
+      <div class="field-label">Sisi b</div>
+      <input id="py-b" class="field-input" type="number" placeholder="kosongkan jika dicari">
+      <div class="field-label">Sisi miring c</div>
+      <input id="py-c" class="field-input" type="number" placeholder="kosongkan jika dicari">
+      <button class="solve-btn" onclick="solvePythagoras()">Hitung Sisi</button>
+      <div id="py-result" class="result-box"></div>
+      <button id="py-steps-toggle" class="steps-toggle" onclick="toggleSteps('py-steps')">📖 Lihat cara penyelesaian lengkap</button>
+      <div id="py-steps" class="steps-box"></div>
+    </div>
+
+    <!-- MODE: BARISAN & DERET -->
+    <div id="mode-panel-barisan" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="aritmatika" onclick="switchSub('barisan','aritmatika')">Aritmatika</button>
+        <button class="subtab" data-sub="geometri" onclick="switchSub('barisan','geometri')">Geometri</button>
+      </div>
+      <div id="barisan-aritmatika">
+        <div class="formula-hint">Un = a + (n−1)b &nbsp;|&nbsp; Sn = n/2 · (2a + (n−1)b)</div>
+        <div class="row2">
+          <div><div class="field-label">a (suku ke-1)</div><input id="ba-a" class="field-input" type="number" placeholder="cth: 3"></div>
+          <div><div class="field-label">b (beda)</div><input id="ba-b" class="field-input" type="number" placeholder="cth: 2"></div>
+        </div>
+        <div class="field-label">n (suku ke berapa, bulat positif)</div>
+        <input id="ba-n" class="field-input" type="number" placeholder="cth: 10">
+        <button class="solve-btn" onclick="solveAritmatika()">Hitung Un &amp; Sn</button>
+        <div id="ba-result" class="result-box"></div>
+        <button id="ba-steps-toggle" class="steps-toggle" onclick="toggleSteps('ba-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ba-steps" class="steps-box"></div>
+      </div>
+      <div id="barisan-geometri" class="hidden">
+        <div class="formula-hint">Un = a · r^(n−1) &nbsp;|&nbsp; Sn = a(rⁿ−1)/(r−1)</div>
+        <div class="row2">
+          <div><div class="field-label">a (suku ke-1)</div><input id="bg-a" class="field-input" type="number" placeholder="cth: 2"></div>
+          <div><div class="field-label">r (rasio)</div><input id="bg-r" class="field-input" type="number" placeholder="cth: 3"></div>
+        </div>
+        <div class="field-label">n (suku ke berapa, bulat positif)</div>
+        <input id="bg-n" class="field-input" type="number" placeholder="cth: 5">
+        <button class="solve-btn" onclick="solveGeometri()">Hitung Un &amp; Sn</button>
+        <div id="bg-result" class="result-box"></div>
+        <button id="bg-steps-toggle" class="steps-toggle" onclick="toggleSteps('bg-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="bg-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: KALKULUS -->
+    <div id="mode-panel-kalkulus" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="turunan" onclick="switchSub('kalkulus','turunan')">Turunan</button>
+        <button class="subtab" data-sub="integraltaktentu" onclick="switchSub('kalkulus','integraltaktentu')">Integral Tak Tentu</button>
+        <button class="subtab" data-sub="integraltentu" onclick="switchSub('kalkulus','integraltentu')">Integral Tentu</button>
+        <button class="subtab" data-sub="limit" onclick="switchSub('kalkulus','limit')">Limit</button>
+      </div>
+      <div id="kalkulus-turunan">
+        <div class="formula-hint">d/dx [c·xⁿ] = c·n·x^(n−1). Mendukung pangkat positif, negatif (mis. 2x^-2), dan pecahan.</div>
+        <div class="field-label">f(x) =</div>
+        <input id="tu-fx" class="field-input" type="text" placeholder="cth: 3x^2+2x-5 atau 2x^-1+4">
+        <div class="field-label">Hitung f'(x) di titik x = (opsional)</div>
+        <input id="tu-x0" class="field-input" type="number" placeholder="kosongkan jika tidak perlu">
+        <button class="solve-btn" onclick="solveTurunan()">Hitung Turunan</button>
+        <div id="tu-result" class="result-box"></div>
+        <button id="tu-steps-toggle" class="steps-toggle" onclick="toggleSteps('tu-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="tu-steps" class="steps-box"></div>
+      </div>
+      <div id="kalkulus-integraltaktentu" class="hidden">
+        <div class="formula-hint">∫ c·xⁿ dx = c/(n+1) · x^(n+1) + C &nbsp;(n ≠ −1) &nbsp;|&nbsp; ∫ c·x⁻¹ dx = c·ln|x| + C</div>
+        <div class="field-label">f(x) =</div>
+        <input id="itt-fx" class="field-input" type="text" placeholder="cth: 3x^2+2x-5 atau 4x^-1+2">
+        <button class="solve-btn" onclick="solveIntegralTakTentu()">Hitung Integral</button>
+        <div id="itt-result" class="result-box"></div>
+        <button id="itt-steps-toggle" class="steps-toggle" onclick="toggleSteps('itt-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="itt-steps" class="steps-box"></div>
+      </div>
+      <div id="kalkulus-integraltentu" class="hidden">
+        <div class="formula-hint">∫ₐᵇ f(x) dx = F(b) − F(a)</div>
+        <div class="field-label">f(x) =</div>
+        <input id="it-fx" class="field-input" type="text" placeholder="cth: 3x^2+2x-5">
+        <div class="row2">
+          <div><div class="field-label">Batas bawah (a)</div><input id="it-a" class="field-input" type="number" placeholder="cth: 0"></div>
+          <div><div class="field-label">Batas atas (b)</div><input id="it-b" class="field-input" type="number" placeholder="cth: 2"></div>
+        </div>
+        <button class="solve-btn" onclick="solveIntegralTentu()">Hitung Integral</button>
+        <div id="it-result" class="result-box"></div>
+        <button id="it-steps-toggle" class="steps-toggle" onclick="toggleSteps('it-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="it-steps" class="steps-box"></div>
+      </div>
+      <div id="kalkulus-limit" class="hidden">
+        <div class="subtabs">
+          <button class="subtab active" data-lsub="berhingga" onclick="switchLimitSub('berhingga')">x → titik (a)</button>
+          <button class="subtab" data-lsub="takhingga" onclick="switchLimitSub('takhingga')">x → ∞</button>
+        </div>
+        <div id="limit-berhingga">
+          <div class="formula-hint">lim (x→a) f(x) = f(a) untuk fungsi polinomial kontinu</div>
+          <div class="field-label">f(x) =</div>
+          <input id="lb-fx" class="field-input" type="text" placeholder="cth: x^2-3x+2">
+          <div class="field-label">x mendekati (a) =</div>
+          <input id="lb-a" class="field-input" type="number" placeholder="cth: 2">
+          <button class="solve-btn" onclick="solveLimitBerhingga()">Hitung Limit</button>
+          <div id="lb-result" class="result-box"></div>
+          <button id="lb-steps-toggle" class="steps-toggle" onclick="toggleSteps('lb-steps')">📖 Lihat cara penyelesaian lengkap</button>
+          <div id="lb-steps" class="steps-box"></div>
+        </div>
+        <div id="limit-takhingga" class="hidden">
+          <div class="formula-hint">Ditentukan oleh suku dominan. Derajat negatif menuju 0, derajat positif menuju ±∞.</div>
+          <div class="field-label">f(x) =</div>
+          <input id="lt-fx" class="field-input" type="text" placeholder="cth: -2x^3+5x atau 3x^-2+1">
+          <div class="field-label">Arah</div>
+          <select id="lt-dir" class="field-input">
+            <option value="1">x → +∞</option>
+            <option value="-1">x → −∞</option>
+          </select>
+          <button class="solve-btn" onclick="solveLimitTakHingga()">Hitung Limit</button>
+          <div id="lt-result" class="result-box"></div>
+          <button id="lt-steps-toggle" class="steps-toggle" onclick="toggleSteps('lt-steps')">📖 Lihat cara penyelesaian lengkap</button>
+          <div id="lt-steps" class="steps-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE: EKSPONEN -->
+    <div id="mode-panel-eksponen" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="operasi" onclick="switchSub('eksponen','operasi')">Operasi Eksponen</button>
+        <button class="subtab" data-sub="persamaan" onclick="switchSub('eksponen','persamaan')">Persamaan Eksponen</button>
+      </div>
+      <div id="eksponen-operasi">
+        <div class="field-label">Pilih Sifat / Operasi</div>
+        <select id="eop-select" class="field-input" onchange="renderEksponenFields()">
+          <option value="kali">Perkalian: aᵐ × aⁿ</option>
+          <option value="bagi">Pembagian: aᵐ ÷ aⁿ</option>
+          <option value="pangkat">Pangkat berpangkat: (aᵐ)ⁿ</option>
+          <option value="nol">Pangkat nol: a⁰</option>
+          <option value="negatif">Pangkat negatif: a⁻ⁿ</option>
+          <option value="pecahan">Pangkat pecahan: a^(m/n)</option>
+          <option value="evaluasi">Evaluasi umum: aⁿ</option>
+        </select>
+        <div id="eop-fields"></div>
+        <button class="solve-btn" onclick="solveEksponenOperasi()">Hitung</button>
+        <div id="eop-result" class="result-box"></div>
+        <button id="eop-steps-toggle" class="steps-toggle" onclick="toggleSteps('eop-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="eop-steps" class="steps-box"></div>
+      </div>
+      <div id="eksponen-persamaan" class="hidden">
+        <div class="subtabs">
+          <button class="subtab active" data-esub="basissama" onclick="switchPersamaanEksponenSub('basissama')">Basis Sama</button>
+          <button class="subtab" data-esub="log" onclick="switchPersamaanEksponenSub('log')">Basis Berbeda (Log)</button>
+        </div>
+        <div id="pers-basissama">
+          <div class="formula-hint">Jika aᶠ⁽ˣ⁾ = aᵍ⁽ˣ⁾ (a&gt;0, a≠1), maka f(x) = g(x)</div>
+          <div class="field-label">Basis (a)</div>
+          <input id="pbs-a" class="field-input" type="number" placeholder="cth: 2">
+          <div class="field-label">Ruas kiri — f(x) = px + q</div>
+          <div class="row2">
+            <div><div class="field-label">p</div><input id="pbs-p" class="field-input" type="number" placeholder="cth: 3"></div>
+            <div><div class="field-label">q</div><input id="pbs-q" class="field-input" type="number" placeholder="cth: 1"></div>
+          </div>
+          <div class="field-label">Ruas kanan — g(x) = sx + t</div>
+          <div class="row2">
+            <div><div class="field-label">s</div><input id="pbs-s" class="field-input" type="number" placeholder="cth: 1"></div>
+            <div><div class="field-label">t</div><input id="pbs-t" class="field-input" type="number" placeholder="cth: 7"></div>
+          </div>
+          <button class="solve-btn" onclick="solveEksponenBasisSama()">Cari x</button>
+          <div id="pbs-result" class="result-box"></div>
+          <button id="pbs-steps-toggle" class="steps-toggle" onclick="toggleSteps('pbs-steps')">📖 Lihat cara penyelesaian lengkap</button>
+          <div id="pbs-steps" class="steps-box"></div>
+        </div>
+        <div id="pers-log" class="hidden">
+          <div class="formula-hint">aᵖˣ⁺ᑫ = r &nbsp;→&nbsp; x = (ᵃlog r − q) / p</div>
+          <div class="field-label">Basis (a)</div>
+          <input id="plg-a" class="field-input" type="number" placeholder="cth: 3">
+          <div class="field-label">Pangkat ruas kiri = px + q</div>
+          <div class="row2">
+            <div><div class="field-label">p</div><input id="plg-p" class="field-input" type="number" placeholder="cth: 2"></div>
+            <div><div class="field-label">q</div><input id="plg-q" class="field-input" type="number" placeholder="cth: -1"></div>
+          </div>
+          <div class="field-label">Ruas kanan (r)</div>
+          <input id="plg-r" class="field-input" type="number" placeholder="cth: 15">
+          <button class="solve-btn" onclick="solveEksponenLog()">Cari x</button>
+          <div id="plg-result" class="result-box"></div>
+          <button id="plg-steps-toggle" class="steps-toggle" onclick="toggleSteps('plg-steps')">📖 Lihat cara penyelesaian lengkap</button>
+          <div id="plg-steps" class="steps-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE: LOGARITMA -->
+    <div id="mode-panel-logaritma" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="sifat" onclick="switchSub('logaritma','sifat')">Sifat Logaritma</button>
+        <button class="subtab" data-sub="persamaan" onclick="switchSub('logaritma','persamaan')">Persamaan</button>
+        <button class="subtab" data-sub="pertidaksamaan" onclick="switchSub('logaritma','pertidaksamaan')">Pertidaksamaan</button>
+      </div>
+      <div id="logaritma-sifat">
+        <div class="field-label">Pilih Sifat Logaritma</div>
+        <select id="lgs-select" class="field-input" onchange="renderLogSifatFields()">
+          <option value="kali">Perkalian: ᵃlog(m×n) = ᵃlog m + ᵃlog n</option>
+          <option value="bagi">Pembagian: ᵃlog(m/n) = ᵃlog m − ᵃlog n</option>
+          <option value="pangkat">Pangkat: ᵃlog(mⁿ) = n·ᵃlog m</option>
+          <option value="kebalikan">Kebalikan: ᵃlog b = 1/ᵇlog a</option>
+          <option value="evaluasi">Evaluasi umum: Hitung ᵃlog b</option>
+        </select>
+        <div id="lgs-fields"></div>
+        <button class="solve-btn" onclick="solveLogSifat()">Hitung</button>
+        <div id="lgs-result" class="result-box"></div>
+        <button id="lgs-steps-toggle" class="steps-toggle" onclick="toggleSteps('lgs-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="lgs-steps" class="steps-box"></div>
+      </div>
+      <div id="logaritma-persamaan" class="hidden">
+        <div class="field-label">Pilih Bentuk Persamaan</div>
+        <select id="lgp-select" class="field-input" onchange="renderLogPersamaanFields()">
+          <option value="basisSama">ᵃlog(px+q) = ᵃlog(sx+t) — basis sama</option>
+          <option value="samaKonstanta">ᵃlog(px+q) = c — ruas kanan konstanta</option>
+        </select>
+        <div id="lgp-fields"></div>
+        <button class="solve-btn" onclick="solveLogPersamaan()">Cari x</button>
+        <div id="lgp-result" class="result-box"></div>
+        <button id="lgp-steps-toggle" class="steps-toggle" onclick="toggleSteps('lgp-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="lgp-steps" class="steps-box"></div>
+      </div>
+      <div id="logaritma-pertidaksamaan" class="hidden">
+        <div class="formula-hint">ᵃlog(px+q) [relasi] c — memperhitungkan syarat numerus (px+q &gt; 0) dan basis 0 &lt; a &lt; 1 / a &gt; 1</div>
+        <div class="field-label">Basis (a)</div>
+        <input id="lgi-a" class="field-input" type="number" placeholder="cth: 2">
+        <div class="row2">
+          <div><div class="field-label">p (koefisien x)</div><input id="lgi-p" class="field-input" type="number" placeholder="cth: 2"></div>
+          <div><div class="field-label">q (konstanta)</div><input id="lgi-q" class="field-input" type="number" placeholder="cth: -3"></div>
+        </div>
+        <div class="field-label">Relasi</div>
+        <select id="lgi-rel" class="field-input">
+          <option value=">">&gt; (lebih dari)</option>
+          <option value=">=">≥ (lebih dari sama dengan)</option>
+          <option value="<">&lt; (kurang dari)</option>
+          <option value="<=">≤ (kurang dari sama dengan)</option>
+        </select>
+        <div class="field-label">Konstanta pembanding (c)</div>
+        <input id="lgi-c" class="field-input" type="number" placeholder="cth: 3">
+        <button class="solve-btn" onclick="solveLogPertidaksamaan()">Cari Solusi x</button>
+        <div id="lgi-result" class="result-box"></div>
+        <button id="lgi-steps-toggle" class="steps-toggle" onclick="toggleSteps('lgi-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="lgi-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: MATRIKS -->
+    <div id="mode-panel-matriks" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="operasi" onclick="switchSub('matriks','operasi')">Operasi 2×2</button>
+        <button class="subtab" data-sub="determinaninvers" onclick="switchSub('matriks','determinaninvers')">Determinan &amp; Invers</button>
+        <button class="subtab" data-sub="sarrus" onclick="switchSub('matriks','sarrus')">Determinan 3×3 (Sarrus)</button>
+      </div>
+      <div id="matriks-operasi">
+        <div class="field-label">Pilih Operasi</div>
+        <select id="mo-select" class="field-input" onchange="renderMatriksOperasiFields()">
+          <option value="tambah">Penjumlahan: A + B</option>
+          <option value="kurang">Pengurangan: A − B</option>
+          <option value="kali">Perkalian: A × B</option>
+        </select>
+        <div class="field-label">Matriks A (2×2)</div>
+        <div class="row2">
+          <input id="mo-a11" class="field-input" type="number" placeholder="a11">
+          <input id="mo-a12" class="field-input" type="number" placeholder="a12">
+        </div>
+        <div class="row2">
+          <input id="mo-a21" class="field-input" type="number" placeholder="a21">
+          <input id="mo-a22" class="field-input" type="number" placeholder="a22">
+        </div>
+        <div class="field-label">Matriks B (2×2)</div>
+        <div class="row2">
+          <input id="mo-b11" class="field-input" type="number" placeholder="b11">
+          <input id="mo-b12" class="field-input" type="number" placeholder="b12">
+        </div>
+        <div class="row2">
+          <input id="mo-b21" class="field-input" type="number" placeholder="b21">
+          <input id="mo-b22" class="field-input" type="number" placeholder="b22">
+        </div>
+        <button class="solve-btn" onclick="solveMatriksOperasi()">Hitung</button>
+        <div id="mo-result" class="result-box"></div>
+        <button id="mo-steps-toggle" class="steps-toggle" onclick="toggleSteps('mo-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="mo-steps" class="steps-box"></div>
+      </div>
+      <div id="matriks-determinaninvers" class="hidden">
+        <div class="formula-hint">Matriks A = [[a, b], [c, d]]</div>
+        <div class="row2">
+          <input id="mdi-a" class="field-input" type="number" placeholder="a">
+          <input id="mdi-b" class="field-input" type="number" placeholder="b">
+        </div>
+        <div class="row2">
+          <input id="mdi-c" class="field-input" type="number" placeholder="c">
+          <input id="mdi-d" class="field-input" type="number" placeholder="d">
+        </div>
+        <button class="solve-btn" onclick="solveMatriksDetInvers()">Hitung Determinan &amp; Invers</button>
+        <div id="mdi-result" class="result-box"></div>
+        <button id="mdi-steps-toggle" class="steps-toggle" onclick="toggleSteps('mdi-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="mdi-steps" class="steps-box"></div>
+      </div>
+      <div id="matriks-sarrus" class="hidden">
+        <div class="formula-hint">Matriks 3×3 — determinan dihitung dengan Aturan Sarrus</div>
+        <div class="row2">
+          <input id="msr-a11" class="field-input" type="number" placeholder="a11">
+          <input id="msr-a12" class="field-input" type="number" placeholder="a12">
+          <input id="msr-a13" class="field-input" type="number" placeholder="a13">
+        </div>
+        <div class="row2">
+          <input id="msr-a21" class="field-input" type="number" placeholder="a21">
+          <input id="msr-a22" class="field-input" type="number" placeholder="a22">
+          <input id="msr-a23" class="field-input" type="number" placeholder="a23">
+        </div>
+        <div class="row2">
+          <input id="msr-a31" class="field-input" type="number" placeholder="a31">
+          <input id="msr-a32" class="field-input" type="number" placeholder="a32">
+          <input id="msr-a33" class="field-input" type="number" placeholder="a33">
+        </div>
+        <button class="solve-btn" onclick="solveMatriksSarrus()">Hitung Determinan</button>
+        <div id="msr-result" class="result-box"></div>
+        <button id="msr-steps-toggle" class="steps-toggle" onclick="toggleSteps('msr-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="msr-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: VEKTOR -->
+    <div id="mode-panel-vektor" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="operasi" onclick="switchSub('vektor','operasi')">Operasi Vektor</button>
+        <button class="subtab" data-sub="panjangsudut" onclick="switchSub('vektor','panjangsudut')">Panjang, Dot &amp; Sudut</button>
+      </div>
+      <div id="vektor-operasi">
+        <div class="field-label">Dimensi</div>
+        <select id="vo-dim" class="field-input" onchange="renderVektorOperasiFields()">
+          <option value="2">2D (x, y)</option>
+          <option value="3">3D (x, y, z)</option>
+        </select>
+        <div class="field-label">Operasi</div>
+        <select id="vo-op" class="field-input" onchange="renderVektorOperasiFields()">
+          <option value="tambah">Penjumlahan: u + v</option>
+          <option value="kurang">Pengurangan: u − v</option>
+          <option value="skalar">Perkalian Skalar: k·u</option>
+        </select>
+        <div id="vo-fields"></div>
+        <button class="solve-btn" onclick="solveVektorOperasi()">Hitung</button>
+        <div id="vo-result" class="result-box"></div>
+        <button id="vo-steps-toggle" class="steps-toggle" onclick="toggleSteps('vo-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="vo-steps" class="steps-box"></div>
+      </div>
+      <div id="vektor-panjangsudut" class="hidden">
+        <div class="field-label">Dimensi</div>
+        <select id="vp-dim" class="field-input" onchange="renderVektorPanjangFields()">
+          <option value="2">2D (x, y)</option>
+          <option value="3">3D (x, y, z)</option>
+        </select>
+        <div id="vp-fields"></div>
+        <button class="solve-btn" onclick="solveVektorPanjang()">Hitung</button>
+        <div id="vp-result" class="result-box"></div>
+        <button id="vp-steps-toggle" class="steps-toggle" onclick="toggleSteps('vp-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="vp-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: KESEBANGUNAN & KEKONGRUENAN -->
+    <div id="mode-panel-kesebangunan" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="sisi" onclick="switchSub('kesebangunan','sisi')">Perbandingan Sisi</button>
+        <button class="subtab" data-sub="garis" onclick="switchSub('kesebangunan','garis')">Garis Sejajar</button>
+        <button class="subtab" data-sub="kongruen" onclick="switchSub('kesebangunan','kongruen')">Cek Kekongruenan</button>
+      </div>
+      <div id="kesebangunan-sisi">
+        <div class="formula-hint">Dua bangun sebangun: a₁/a₂ = b₁/b₂. Kosongkan 1 kolom yang ingin dicari.</div>
+        <div class="row2">
+          <div><div class="field-label">a₁ (bangun 1)</div><input id="kb-a1" class="field-input" type="number" placeholder="cth: 4"></div>
+          <div><div class="field-label">b₁ (bangun 1)</div><input id="kb-b1" class="field-input" type="number" placeholder="cth: 6"></div>
+        </div>
+        <div class="row2">
+          <div><div class="field-label">a₂ (bangun 2)</div><input id="kb-a2" class="field-input" type="number" placeholder="cth: 10"></div>
+          <div><div class="field-label">b₂ (bangun 2)</div><input id="kb-b2" class="field-input" type="number" placeholder="kosongkan utk dicari"></div>
+        </div>
+        <button class="solve-btn" onclick="solveKesebangunanSisi()">Hitung</button>
+        <div id="kb-result" class="result-box"></div>
+        <button id="kb-steps-toggle" class="steps-toggle" onclick="toggleSteps('kb-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="kb-steps" class="steps-box"></div>
+      </div>
+      <div id="kesebangunan-garis" class="hidden">
+        <div class="formula-hint">Jika DE ∥ BC pada segitiga ABC, maka AD/DB = AE/EC. Kosongkan 1 kolom yang ingin dicari.</div>
+        <div class="row2">
+          <div><div class="field-label">AD</div><input id="gs-ad" class="field-input" type="number" placeholder="cth: 3"></div>
+          <div><div class="field-label">DB</div><input id="gs-db" class="field-input" type="number" placeholder="cth: 5"></div>
+        </div>
+        <div class="row2">
+          <div><div class="field-label">AE</div><input id="gs-ae" class="field-input" type="number" placeholder="cth: 4.5"></div>
+          <div><div class="field-label">EC</div><input id="gs-ec" class="field-input" type="number" placeholder="kosongkan utk dicari"></div>
+        </div>
+        <button class="solve-btn" onclick="solveGarisSejajar()">Hitung</button>
+        <div id="gs-result" class="result-box"></div>
+        <button id="gs-steps-toggle" class="steps-toggle" onclick="toggleSteps('gs-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="gs-steps" class="steps-box"></div>
+      </div>
+      <div id="kesebangunan-kongruen" class="hidden">
+        <div class="field-label">Pilih Syarat Kekongruenan</div>
+        <select id="kg-select" class="field-input" onchange="renderKongruenFields()">
+          <option value="sss">SSS (Sisi-Sisi-Sisi)</option>
+          <option value="sas">SAS (Sisi-Sudut-Sisi)</option>
+          <option value="asa">ASA (Sudut-Sisi-Sudut)</option>
+        </select>
+        <div id="kg-fields"></div>
+        <button class="solve-btn" onclick="solveKongruen()">Cek Kekongruenan</button>
+        <div id="kg-result" class="result-box"></div>
+        <button id="kg-steps-toggle" class="steps-toggle" onclick="toggleSteps('kg-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="kg-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: TRIGONOMETRI -->
+    <div id="mode-panel-trigonometri" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="nilai" onclick="switchSub('trigonometri','nilai')">Nilai Trig.</button>
+        <button class="subtab" data-sub="sinus" onclick="switchSub('trigonometri','sinus')">Aturan Sinus</button>
+        <button class="subtab" data-sub="cosinus" onclick="switchSub('trigonometri','cosinus')">Aturan Cosinus</button>
+        <button class="subtab" data-sub="luas" onclick="switchSub('trigonometri','luas')">Luas Segitiga</button>
+        <button class="subtab" data-sub="konversi" onclick="switchSub('trigonometri','konversi')">Konversi Sudut</button>
+      </div>
+      <div id="trig-nilai">
+        <div class="formula-hint">Menghitung sin, cos, tan, cosec, sec, dan cot dari sudut derajat</div>
+        <div class="field-label">Sudut (derajat)</div>
+        <input id="tn-sudut" class="field-input" type="number" placeholder="cth: 60">
+        <button class="solve-btn" onclick="solveTrigNilai()">Hitung</button>
+        <div id="tn-result" class="result-box"></div>
+        <button id="tn-steps-toggle" class="steps-toggle" onclick="toggleSteps('tn-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="tn-steps" class="steps-box"></div>
+      </div>
+      <div id="trig-sinus" class="hidden">
+        <div class="formula-hint">Aturan Sinus: a/sin A = b/sin B. Kosongkan 1 kolom yang dicari.</div>
+        <div class="row2">
+          <div><div class="field-label">Sisi a</div><input id="ts-a" class="field-input" type="number" placeholder="cth: 10"></div>
+          <div><div class="field-label">Sudut A (°)</div><input id="ts-A" class="field-input" type="number" placeholder="cth: 30"></div>
+        </div>
+        <div class="row2">
+          <div><div class="field-label">Sisi b</div><input id="ts-b" class="field-input" type="number" placeholder="cth: 14.14"></div>
+          <div><div class="field-label">Sudut B (°)</div><input id="ts-B" class="field-input" type="number" placeholder="kosongkan utk dicari"></div>
+        </div>
+        <button class="solve-btn" onclick="solveAturanSinus()">Hitung</button>
+        <div id="ts-result" class="result-box"></div>
+        <button id="ts-steps-toggle" class="steps-toggle" onclick="toggleSteps('ts-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ts-steps" class="steps-box"></div>
+      </div>
+      <div id="trig-cosinus" class="hidden">
+        <div class="field-label">Pilih yang Dicari</div>
+        <select id="tc-select" class="field-input" onchange="renderCosinusFields()">
+          <option value="sisi">Cari sisi (diketahui 2 sisi &amp; sudut apit)</option>
+          <option value="sudut">Cari sudut (diketahui 3 sisi)</option>
+        </select>
+        <div id="tc-fields"></div>
+        <button class="solve-btn" onclick="solveAturanCosinus()">Hitung</button>
+        <div id="tc-result" class="result-box"></div>
+        <button id="tc-steps-toggle" class="steps-toggle" onclick="toggleSteps('tc-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="tc-steps" class="steps-box"></div>
+      </div>
+      <div id="trig-luas" class="hidden">
+        <div class="formula-hint">L = ½ · a · b · sin(C)</div>
+        <div class="row2">
+          <div><div class="field-label">Sisi a</div><input id="tl-a" class="field-input" type="number" placeholder="cth: 8"></div>
+          <div><div class="field-label">Sisi b</div><input id="tl-b" class="field-input" type="number" placeholder="cth: 10"></div>
+        </div>
+        <div class="field-label">Sudut apit C (°)</div>
+        <input id="tl-C" class="field-input" type="number" placeholder="cth: 45">
+        <button class="solve-btn" onclick="solveLuasTrig()">Hitung Luas</button>
+        <div id="tl-result" class="result-box"></div>
+        <button id="tl-steps-toggle" class="steps-toggle" onclick="toggleSteps('tl-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="tl-steps" class="steps-box"></div>
+      </div>
+      <div id="trig-konversi" class="hidden">
+        <div class="field-label">Arah Konversi</div>
+        <select id="tk-dir" class="field-input">
+          <option value="d2r">Derajat → Radian</option>
+          <option value="r2d">Radian → Derajat</option>
+        </select>
+        <div class="field-label">Nilai</div>
+        <input id="tk-nilai" class="field-input" type="number" placeholder="cth: 90">
+        <button class="solve-btn" onclick="solveKonversiSudut()">Konversi</button>
+        <div id="tk-result" class="result-box"></div>
+        <button id="tk-steps-toggle" class="steps-toggle" onclick="toggleSteps('tk-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="tk-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: STATISTIKA & PELUANG -->
+    <div id="mode-panel-statistika" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="data" onclick="switchSub('statistika','data')">Statistika Data</button>
+        <button class="subtab" data-sub="permutasi" onclick="switchSub('statistika','permutasi')">Permutasi &amp; Kombinasi</button>
+        <button class="subtab" data-sub="peluang" onclick="switchSub('statistika','peluang')">Peluang</button>
+      </div>
+      <div id="statistika-data">
+        <div class="formula-hint">Masukkan data angka tunggal dipisah koma atau spasi</div>
+        <div class="field-label">Data</div>
+        <input id="std-data" class="field-input" type="text" placeholder="cth: 5,7,8,8,9,10,12">
+        <button class="solve-btn" onclick="solveStatistikaData()">Analisis Data</button>
+        <div id="std-result" class="result-box"></div>
+        <button id="std-steps-toggle" class="steps-toggle" onclick="toggleSteps('std-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="std-steps" class="steps-box"></div>
+      </div>
+      <div id="statistika-permutasi" class="hidden">
+        <div class="field-label">Pilih Jenis Perhitungan</div>
+        <select id="pk-select" class="field-input" onchange="renderPermutasiFields()">
+          <option value="permutasi">Permutasi (nPr)</option>
+          <option value="kombinasi">Kombinasi (nCr)</option>
+          <option value="siklis">Permutasi Siklis</option>
+          <option value="unsurSama">Permutasi dengan Unsur Sama</option>
+        </select>
+        <div id="pk-fields"></div>
+        <button class="solve-btn" onclick="solvePermutasiKombinasi()">Hitung</button>
+        <div id="pk-result" class="result-box"></div>
+        <button id="pk-steps-toggle" class="steps-toggle" onclick="toggleSteps('pk-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="pk-steps" class="steps-box"></div>
+      </div>
+      <div id="statistika-peluang" class="hidden">
+        <div class="field-label">Pilih Jenis Peluang</div>
+        <select id="pl-select" class="field-input" onchange="renderPeluangFields()">
+          <option value="tunggal">Peluang Kejadian Tunggal</option>
+          <option value="gabungan">Peluang Gabungan Dua Kejadian</option>
+          <option value="salingBebas">Peluang Dua Kejadian Saling Bebas</option>
+        </select>
+        <div id="pl-fields"></div>
+        <button class="solve-btn" onclick="solvePeluang()">Hitung</button>
+        <div id="pl-result" class="result-box"></div>
+        <button id="pl-steps-toggle" class="steps-toggle" onclick="toggleSteps('pl-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="pl-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: BANGUN DATAR & RUANG -->
+    <div id="mode-panel-datar" class="hidden">
+      <div class="field-label">Pilih Bangun Datar</div>
+      <select id="datar-select" class="field-input" onchange="renderShapeFields('datar')">
+        <option value="persegi">Persegi</option>
+        <option value="persegipanjang">Persegi Panjang</option>
+        <option value="segitiga">Segitiga</option>
+        <option value="lingkaran">Lingkaran</option>
+        <option value="trapesium">Trapesium</option>
+        <option value="jajargenjang">Jajar Genjang</option>
+        <option value="belahketupat">Belah Ketupat</option>
+        <option value="layanglayang">Layang-layang</option>
+      </select>
+      <div id="datar-fields"></div>
+      <button class="solve-btn" onclick="solveShape('datar')">Hitung</button>
+      <div id="datar-result" class="result-box"></div>
+      <button id="datar-steps-toggle" class="steps-toggle" onclick="toggleSteps('datar-steps')">📖 Lihat cara penyelesaian lengkap</button>
+      <div id="datar-steps" class="steps-box"></div>
+    </div>
+
+    <div id="mode-panel-ruang" class="hidden">
+      <div class="field-label">Pilih Bangun Ruang</div>
+      <select id="ruang-select" class="field-input" onchange="renderShapeFields('ruang')">
+        <option value="kubus">Kubus</option>
+        <option value="balok">Balok</option>
+        <option value="tabung">Tabung</option>
+        <option value="kerucut">Kerucut</option>
+        <option value="bola">Bola</option>
+        <option value="prismasegitiga">Prisma Segitiga</option>
+        <option value="limassegiempat">Limas Segiempat</option>
+      </select>
+      <div id="ruang-fields"></div>
+      <button class="solve-btn" onclick="solveShape('ruang')">Hitung</button>
+      <div id="ruang-result" class="result-box"></div>
+      <button id="ruang-steps-toggle" class="steps-toggle" onclick="toggleSteps('ruang-steps')">📖 Lihat cara penyelesaian lengkap</button>
+      <div id="ruang-steps" class="steps-box"></div>
+    </div>
+
+    <!-- MODE: FISIKA -->
+    <div id="mode-panel-fisika" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="gerak" onclick="switchSub('fisika','gerak')">Gerak Lurus</button>
+        <button class="subtab" data-sub="newton" onclick="switchSub('fisika','newton')">Hukum Newton</button>
+        <button class="subtab" data-sub="usaha" onclick="switchSub('fisika','usaha')">Usaha &amp; Energi</button>
+        <button class="subtab" data-sub="listrik" onclick="switchSub('fisika','listrik')">Listrik</button>
+        <button class="subtab" data-sub="relativitas" onclick="switchSub('fisika','relativitas')">Rel. Khusus</button>
+        <button class="subtab" data-sub="relativitasumum" onclick="switchSub('fisika','relativitasumum')">Rel. Umum</button>
+      </div>
+      <div id="fisika-gerak">
+        <div class="field-label">Pilih Jenis Gerak / Besaran</div>
+        <select id="fg-select" class="field-input" onchange="renderFisikaGerakFields()">
+          <option value="glb">GLB: kecepatan v = s/t</option>
+          <option value="vt">GLBB: kecepatan akhir v = v₀ + a·t</option>
+          <option value="jarak">GLBB: jarak s = v₀t + ½at²</option>
+          <option value="vt2">GLBB: v² = v₀² + 2as</option>
+        </select>
+        <div id="fg-fields"></div>
+        <button class="solve-btn" onclick="solveFisikaGerak()">Hitung</button>
+        <div id="fg-result" class="result-box"></div>
+        <button id="fg-steps-toggle" class="steps-toggle" onclick="toggleSteps('fg-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="fg-steps" class="steps-box"></div>
+      </div>
+      <div id="fisika-newton" class="hidden">
+        <div class="formula-hint">Hukum II Newton: F = m · a. Kosongkan 1 kolom yang ingin dicari.</div>
+        <div class="field-label">Gaya F (N)</div>
+        <input id="fn-F" class="field-input" type="number" placeholder="cth: 20">
+        <div class="field-label">Massa m (kg)</div>
+        <input id="fn-m" class="field-input" type="number" placeholder="cth: 5">
+        <div class="field-label">Percepatan a (m/s²)</div>
+        <input id="fn-a" class="field-input" type="number" placeholder="kosongkan utk dicari">
+        <button class="solve-btn" onclick="solveHukumNewton()">Hitung</button>
+        <div id="fn-result" class="result-box"></div>
+        <button id="fn-steps-toggle" class="steps-toggle" onclick="toggleSteps('fn-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="fn-steps" class="steps-box"></div>
+      </div>
+      <div id="fisika-usaha" class="hidden">
+        <div class="field-label">Pilih Rumus</div>
+        <select id="fu-select" class="field-input" onchange="renderUsahaFields()">
+          <option value="usaha">Usaha: W = F · s</option>
+          <option value="ek">Energi Kinetik: EK = ½ · m · v²</option>
+          <option value="ep">Energi Potensial: EP = m · g · h</option>
+        </select>
+        <div id="fu-fields"></div>
+        <button class="solve-btn" onclick="solveUsahaEnergi()">Hitung</button>
+        <div id="fu-result" class="result-box"></div>
+        <button id="fu-steps-toggle" class="steps-toggle" onclick="toggleSteps('fu-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="fu-steps" class="steps-box"></div>
+      </div>
+      <div id="fisika-listrik" class="hidden">
+        <div class="field-label">Pilih Rumus</div>
+        <select id="fl-select" class="field-input" onchange="renderListrikFields()">
+          <option value="ohm">Hukum Ohm: V = I · R</option>
+          <option value="daya">Daya Listrik: P = V · I</option>
+          <option value="energi">Energi Listrik: W = P · t</option>
+        </select>
+        <div id="fl-fields"></div>
+        <button class="solve-btn" onclick="solveListrik()">Hitung</button>
+        <div id="fl-result" class="result-box"></div>
+        <button id="fl-steps-toggle" class="steps-toggle" onclick="toggleSteps('fl-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="fl-steps" class="steps-box"></div>
+      </div>
+      <div id="fisika-relativitas" class="hidden">
+        <div class="formula-hint">Teori Relativitas Khusus Einstein — menggunakan c ≈ 3×10⁸ m/s</div>
+        <div class="field-label">Pilih Besaran</div>
+        <select id="fr-select" class="field-input" onchange="renderRelativitasFields()">
+          <option value="lorentz">Faktor Lorentz (γ)</option>
+          <option value="waktu">Dilatasi Waktu</option>
+          <option value="panjang">Kontraksi Panjang</option>
+          <option value="massa">Massa Relativistik</option>
+          <option value="energi">Energi Relativistik (E = mc²)</option>
+          <option value="momentum">Momentum Relativistik</option>
+        </select>
+        <div id="fr-fields"></div>
+        <button class="solve-btn" onclick="solveRelativitas()">Hitung</button>
+        <div id="fr-result" class="result-box"></div>
+        <button id="fr-steps-toggle" class="steps-toggle" onclick="toggleSteps('fr-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="fr-steps" class="steps-box"></div>
+      </div>
+      <div id="fisika-relativitasumum" class="hidden">
+        <div class="formula-hint">Relativitas Umum Einstein untuk geometri lubang hitam Schwarzschild. G = 6,674×10⁻¹¹ N·m²/kg², c ≈ 3×10⁸ m/s.</div>
+        <div class="field-label">Pilih Besaran</div>
+        <select id="fru-select" class="field-input" onchange="renderRelativitasUmumFields()">
+          <option value="schwarzschild">Jari-jari Schwarzschild (horizon black hole)</option>
+          <option value="dilatasiGravitasi">Dilatasi Waktu Gravitasi</option>
+          <option value="redshift">Pergeseran Merah Gravitasi</option>
+          <option value="percepatan">Percepatan Gravitasi (Newton, pembanding)</option>
+        </select>
+        <div id="fru-fields"></div>
+        <button class="solve-btn" onclick="solveRelativitasUmum()">Hitung</button>
+        <div id="fru-result" class="result-box"></div>
+        <button id="fru-steps-toggle" class="steps-toggle" onclick="toggleSteps('fru-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="fru-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: KIMIA -->
+    <div id="mode-panel-kimia" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="mol" onclick="switchSub('kimia','mol')">Mol &amp; Konversi</button>
+        <button class="subtab" data-sub="konsentrasi" onclick="switchSub('kimia','konsentrasi')">Konsentrasi Larutan</button>
+        <button class="subtab" data-sub="ph" onclick="switchSub('kimia','ph')">pH Larutan</button>
+      </div>
+      <div id="kimia-mol">
+        <div class="field-label">Pilih Konversi</div>
+        <select id="km-select" class="field-input" onchange="renderMolFields()">
+          <option value="massa">Massa ↔ Mol (n = massa/Mr)</option>
+          <option value="volume">Volume Gas STP ↔ Mol (n = V/22,4)</option>
+          <option value="partikel">Jumlah Partikel ↔ Mol (n = N/6,02×10²³)</option>
+        </select>
+        <div id="km-fields"></div>
+        <button class="solve-btn" onclick="solveMolKonversi()">Hitung</button>
+        <div id="km-result" class="result-box"></div>
+        <button id="km-steps-toggle" class="steps-toggle" onclick="toggleSteps('km-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="km-steps" class="steps-box"></div>
+      </div>
+      <div id="kimia-konsentrasi" class="hidden">
+        <div class="field-label">Pilih Rumus</div>
+        <select id="kk-select" class="field-input" onchange="renderKonsentrasiFields()">
+          <option value="molaritas">Molaritas: M = n / V</option>
+          <option value="pengenceran">Pengenceran: M₁V₁ = M₂V₂</option>
+        </select>
+        <div id="kk-fields"></div>
+        <button class="solve-btn" onclick="solveKonsentrasi()">Hitung</button>
+        <div id="kk-result" class="result-box"></div>
+        <button id="kk-steps-toggle" class="steps-toggle" onclick="toggleSteps('kk-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="kk-steps" class="steps-box"></div>
+      </div>
+      <div id="kimia-ph" class="hidden">
+        <div class="field-label">Jenis Larutan</div>
+        <select id="kp-select" class="field-input" onchange="renderPhFields()">
+          <option value="asam">Asam: pH = −log[H⁺]</option>
+          <option value="basa">Basa: pOH = −log[OH⁻], pH = 14 − pOH</option>
+        </select>
+        <div id="kp-fields"></div>
+        <button class="solve-btn" onclick="solvePh()">Hitung</button>
+        <div id="kp-result" class="result-box"></div>
+        <button id="kp-steps-toggle" class="steps-toggle" onclick="toggleSteps('kp-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="kp-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: INFORMATIKA -->
+    <div id="mode-panel-informatika" class="hidden">
+      <div class="field-label">Konversi Basis Bilangan</div>
+      <div class="formula-hint">Ubah bilangan bulat non-negatif antar basis Desimal (10), Biner (2), Oktal (8), dan Heksadesimal (16).</div>
+      <div class="field-label">Basis Bilangan Asal</div>
+      <select id="inf-basis" class="field-input" onchange="renderInformatikaFields()">
+        <option value="10">Desimal (Basis 10)</option>
+        <option value="2">Biner (Basis 2)</option>
+        <option value="8">Oktal (Basis 8)</option>
+        <option value="16">Heksadesimal (Basis 16)</option>
+      </select>
+      <div id="inf-fields"></div>
+      <button class="solve-btn" onclick="solveInformatika()">Konversi</button>
+      <div id="inf-result" class="result-box"></div>
+      <button id="inf-steps-toggle" class="steps-toggle" onclick="toggleSteps('inf-steps')">📖 Lihat cara penyelesaian lengkap</button>
+      <div id="inf-steps" class="steps-box"></div>
+    </div>
+
+    <!-- MODE: BAHASA PEMROGRAMAN -->
+    <div id="mode-panel-bahasapemrograman" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="referensi" onclick="switchSub('bahasapemrograman','referensi')">Referensi</button>
+        <button class="subtab" data-sub="solver" onclick="switchSub('bahasapemrograman','solver')">Kompleksitas Algoritma</button>
+      </div>
+      <div id="bahasapemrograman-referensi">
+        <input id="prog-ref-search" class="field-input" type="text" placeholder="🔍 Cari istilah, misal: variabel, array, fungsi..." oninput="filterReferensiProg()" style="margin-bottom:14px;">
+        <div id="prog-ref-empty" class="hidden" style="color:#64748b;font-size:14px;padding:24px 0;text-align:center;">Tidak ditemukan. Coba kata kunci lain.</div>
+        <div class="bindo-card"><div class="bindo-card-title">Variabel &amp; Tipe Data</div><div class="bindo-card-body">Variabel adalah wadah penyimpanan data dalam program. Tipe data menentukan jenis nilainya: <b>integer</b>, <b>float/double</b>, <b>string</b>, dan <b>boolean</b>.</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Struktur Kontrol: Percabangan (If-Else)</div><div class="bindo-card-body">Mengarahkan alur program berdasarkan kondisi tertentu (benar atau salah).</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Struktur Kontrol: Perulangan (Looping)</div><div class="bindo-card-body">Mengulang instruksi tanpa menulis ulang kodenya (for, while, do-while).</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Array / Larik</div><div class="bindo-card-body">Struktur data yang menyimpan sekumpulan elemen bertipe sejenis dalam indeks berurutan.</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Fungsi / Prosedur</div><div class="bindo-card-body">Blok kode mandiri yang dapat dipanggil berulang kali, menerima argumen dan mengembalikan nilai.</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Kompleksitas Algoritma (Big-O)</div><div class="bindo-card-body">Ukuran efisiensi pertumbuhan langkah/waktu algoritma terhadap bertambahnya data (n).</div></div>
+      </div>
+      <div id="bahasapemrograman-solver" class="hidden">
+        <div class="formula-hint">Pilih pola algoritma untuk menganalisis notasi Big-O dan perbandingan jumlah langkahnya.</div>
+        <div class="field-label">Pola Algoritma</div>
+        <select id="prog-bigo-select" class="field-input">
+          <option value="o1">Tidak ada perulangan / langsung akses: O(1)</option>
+          <option value="on">Satu perulangan 1 s.d. n: O(n)</option>
+          <option value="ologn">Bagi dua tiap langkah (Binary Search): O(log n)</option>
+          <option value="onlogn">Perulangan bagi-dua (Merge/Quick Sort): O(n log n)</option>
+          <option value="on2">Dua perulangan bersarang: O(n²)</option>
+          <option value="on3">Tiga perulangan bersarang: O(n³)</option>
+          <option value="o2n">Rekursi cabang ganda (Fibonacci naif): O(2ⁿ)</option>
+        </select>
+        <div class="field-label">Jumlah Data (n)</div>
+        <input id="prog-bigo-n" class="field-input" type="number" placeholder="cth: 10" value="10">
+        <button class="solve-btn" onclick="solveProgBigO()">Analisis Kompleksitas</button>
+        <div id="prog-bigo-result" class="result-box"></div>
+        <button id="prog-bigo-steps-toggle" class="steps-toggle" onclick="toggleSteps('prog-bigo-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="prog-bigo-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: BERPIKIR KOMPUTASIONAL -->
+    <div id="mode-panel-bkomputasional" class="hidden">
+      <input id="bkomp-ref-search" class="field-input" type="text" placeholder="🔍 Cari konsep, misal: dekomposisi, pola..." oninput="filterReferensiBkomp()" style="margin-bottom:14px;">
+      <div id="bkomp-ref-empty" class="hidden" style="color:#64748b;font-size:14px;padding:24px 0;text-align:center;">Tidak ditemukan.</div>
+      <div class="bindo-card"><div class="bindo-card-title">Dekomposisi (Decomposition)</div><div class="bindo-card-body">Memecah masalah kompleks menjadi komponen-komponen kecil yang lebih mudah dikelola.</div></div>
+      <div class="bindo-card"><div class="bindo-card-title">Pengenalan Pola (Pattern Recognition)</div><div class="bindo-card-body">Mencari kesamaan atau tren keteraturan di antara masalah yang dihadapi.</div></div>
+      <div class="bindo-card"><div class="bindo-card-title">Abstraksi (Abstraction)</div><div class="bindo-card-body">Memfokuskan pada informasi penting dan mengabaikan detail yang tidak relevan.</div></div>
+      <div class="bindo-card"><div class="bindo-card-title">Perancangan Algoritma (Algorithm Design)</div><div class="bindo-card-body">Menyusun langkah-langkah terurut dan logis untuk menyelesaikan permasalahan.</div></div>
+    </div>
+
+    <!-- MODE: ANALISIS DATA & AI -->
+    <div id="mode-panel-analisisdata" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="referensi" onclick="switchSub('analisisdata','referensi')">Referensi</button>
+        <button class="subtab" data-sub="solver" onclick="switchSub('analisisdata','solver')">Evaluasi Model AI</button>
+      </div>
+      <div id="analisisdata-referensi">
+        <input id="analisisdata-ref-search" class="field-input" type="text" placeholder="🔍 Cari istilah..." oninput="filterReferensiAnalisisdata()" style="margin-bottom:14px;">
+        <div class="bindo-card"><div class="bindo-card-title">Data vs Informasi</div><div class="bindo-card-body">Data adalah fakta mentah, sedangkan informasi adalah data yang sudah diolah dan bermakna.</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Machine Learning &amp; AI</div><div class="bindo-card-body">Sistem yang mampu belajar dari pola data masa lalu untuk melakukan klasifikasi atau prediksi.</div></div>
+      </div>
+      <div id="analisisdata-solver" class="hidden">
+        <div class="formula-hint">Evaluasi matriks konfusi (Confusion Matrix): Akurasi, Presisi, Recall, dan F1-Score.</div>
+        <div class="row2">
+          <div><div class="field-label">True Positive (TP)</div><input id="ad-tp" class="field-input" type="number" placeholder="cth: 40"></div>
+          <div><div class="field-label">True Negative (TN)</div><input id="ad-tn" class="field-input" type="number" placeholder="cth: 45"></div>
+        </div>
+        <div class="row2">
+          <div><div class="field-label">False Positive (FP)</div><input id="ad-fp" class="field-input" type="number" placeholder="cth: 8"></div>
+          <div><div class="field-label">False Negative (FN)</div><input id="ad-fn" class="field-input" type="number" placeholder="cth: 7"></div>
+        </div>
+        <button class="solve-btn" onclick="solveAnalisisdataAI()">Hitung Evaluasi Model</button>
+        <div id="ad-result" class="result-box"></div>
+        <button id="ad-steps-toggle" class="steps-toggle" onclick="toggleSteps('ad-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ad-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: KEAMANAN SIBER -->
+    <div id="mode-panel-keamanansiber" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="referensi" onclick="switchSub('keamanansiber','referensi')">Referensi</button>
+        <button class="subtab" data-sub="solver" onclick="switchSub('keamanansiber','solver')">Cek Kekuatan Sandi</button>
+      </div>
+      <div id="keamanansiber-referensi">
+        <input id="ks-ref-search" class="field-input" type="text" placeholder="🔍 Cari..." oninput="filterReferensiKS()" style="margin-bottom:14px;">
+        <div class="bindo-card"><div class="bindo-card-title">Phishing &amp; Malware</div><div class="bindo-card-body">Penipuan digital untuk mencuri kredensial dan perangkat lunak berbahaya yang merusak sistem.</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Autentikasi Dua Faktor (2FA)</div><div class="bindo-card-body">Lapisan perlindungan ganda dengan verifikasi tambahan (OTP / biometrik).</div></div>
+      </div>
+      <div id="keamanansiber-solver" class="hidden">
+        <div class="field-label">Kata Sandi</div>
+        <input id="ks-pw" class="field-input" type="text" placeholder="Ketik sandi untuk dicek...">
+        <button class="solve-btn" onclick="solveKeamananSiber()">Cek Kekuatan</button>
+        <div id="ks-result" class="result-box"></div>
+        <button id="ks-steps-toggle" class="steps-toggle" onclick="toggleSteps('ks-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ks-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: DAMPAK SOSIAL INFORMATIKA -->
+    <div id="mode-panel-dsi" class="hidden">
+      <input id="dsi-ref-search" class="field-input" type="text" placeholder="🔍 Cari topik..." oninput="filterReferensiDSI()" style="margin-bottom:14px;">
+      <div class="bindo-card"><div class="bindo-card-title">Etika Digital &amp; UU ITE</div><div class="bindo-card-body">Kaidah berperilaku bertanggung jawab di ruang siber dan perlindungan hukum transaksi elektronik.</div></div>
+      <div class="bindo-card"><div class="bindo-card-title">Kecanduan Digital &amp; Jejak Digital</div><div class="bindo-card-body">Pentingnya mengelola waktu layar serta memahami bahwa rekam jejak online bersifat permanen.</div></div>
+    </div>
+
+    <!-- MODE: EDITOR KODE -->
+    <div id="mode-panel-editorkode" class="hidden">
+      <div class="subtabs">
+        <span id="ek-save-state" class="note-save-state" aria-live="polite">Kode tersimpan di perangkat ini</span>
+        <button class="subtab active" data-sub="web" onclick="switchSub('editorkode','web')">Web (HTML/CSS/JS)</button>
+        <button class="subtab" data-sub="python" onclick="switchSub('editorkode','python')">Python</button>
+      </div>
+      <div id="editorkode-web">
+        <div class="field-label">HTML</div>
+        <textarea id="ek-html" class="field-input code-editor" rows="5" spellcheck="false">&lt;h1 id="jdl"&gt;Halo, Kosmos!&lt;/h1&gt;
+&lt;button onclick="klik()"&gt;Klik Saya&lt;/button&gt;</textarea>
+        <div class="field-label">CSS</div>
+        <textarea id="ek-css" class="field-input code-editor" rows="4" spellcheck="false">body { font-family: sans-serif; text-align: center; color: #8ab4f8; }</textarea>
+        <div class="field-label">JavaScript</div>
+        <textarea id="ek-js" class="field-input code-editor" rows="4" spellcheck="false">function klik() { document.getElementById('jdl').textContent = 'Tombol Berhasil Diklik!'; }</textarea>
+        <button class="solve-btn" onclick="runWebPreview()">▶️ Jalankan Web</button>
+        <div class="field-label" style="margin-top:14px;">Pratinjau</div>
+        <iframe id="ek-preview" class="code-preview-frame" sandbox="allow-scripts"></iframe>
+      </div>
+      <div id="editorkode-python" class="hidden">
+        <div class="field-label">Kode Python</div>
+        <textarea id="ek-py" class="field-input code-editor" rows="7" spellcheck="false">for i in range(1, 6):
+    print("Planet ke-", i)</textarea>
+        <button class="solve-btn" onclick="runPython()">▶️ Jalankan Python</button>
+        <div class="field-label" style="margin-top:14px;">Output</div>
+        <div id="ek-py-output" class="code-console">Tekan "Jalankan" untuk melihat output...</div>
+      </div>
+    </div>
+
+    <!-- MODE: TEKS ↔ ANGKA (TIK) -->
+    <div id="mode-panel-teksangka" class="hidden">
+      <div class="subtabs">
+        <button id="ta-t-enc" class="subtab active" onclick="taTab('enc')">Teks → Angka</button>
+        <button id="ta-t-dec" class="subtab" onclick="taTab('dec')">Angka → Teks</button>
+      </div>
+      <div class="formula-hint">Mengubah teks menjadi angka yang dibaca komputer: kode Unicode (code point), byte UTF-8 (RFC 3629), unit UTF-16, dan Base64 (RFC 4648). Semua karakter, termasuk emoji, ditangani per code point.</div>
+      <div id="ta-pane-enc">
+        <div class="field-label">Teks</div>
+        <textarea id="ta-input" class="field-input" rows="4" placeholder="Contoh: Halo, Dunia! é € 😀"></textarea>
+        <div class="field-label">Pemisah angka</div>
+        <select id="ta-sep" class="field-input"><option value=" ">Spasi</option><option value=", ">Koma</option></select>
+        <button class="solve-btn" onclick="taEncode()">Konversi</button>
+        <div id="ta-result" class="result-box"></div>
+      </div>
+      <div id="ta-pane-dec" class="hidden">
+        <div class="field-label">Format angka masukan</div>
+        <select id="ta-dfmt" class="field-input">
+          <option value="hex">Byte UTF-8 heksadesimal (48 65 6C 6C 6F)</option>
+          <option value="dec">Byte UTF-8 desimal (72 101 108 108 111)</option>
+          <option value="bin">Byte UTF-8 biner (01001000 01100101)</option>
+          <option value="b64">Base64 / Base64URL (SGFsbw==)</option>
+          <option value="cph">Code point heksadesimal (U+48 U+1F600)</option>
+          <option value="cpd">Code point desimal (72 128512)</option>
+        </select>
+        <div class="field-label">Angka</div>
+        <textarea id="ta-dinput" class="field-input" rows="4" placeholder="Tempel angka di sini..."></textarea>
+        <button class="solve-btn" onclick="taDecodeUi()">Ubah ke teks</button>
+        <div id="ta-dresult" class="result-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: DUKUNG DEVELOPER -->
+    <div id="mode-panel-dukung" class="hidden dk-wrap">
+      <h2>💛 Dukung Developer Team</h2>
+      <p class="dk-lead">Kirim ulasan, usul rumus baru, atau usul penyesuaian tampilan. Pesan disimpan di perangkat ini. Kirim ke tim lewat Discord (bila tersedia), atau salin/unduh sendiri.</p>
+      <div id="dk-dc-card" class="dk-item hidden"><b>💬 Komunitas Discord</b><p>Ngobrol langsung dengan tim, kirim ulasan, usul rumus, atau usul tampilan lewat server Discord.</p><div class="dk-actions"><button class="solve-btn" style="margin:0" onclick="dkOpenDiscord()">Gabung Discord ↗</button></div></div>
+      <div class="field-label">Jenis masukan</div>
+      <select id="dk-kind" class="field-input" onchange="dkKindChange()">
+        <option value="Ulasan">⭐ Ulasan aplikasi</option><option value="Usul rumus baru">➕ Usul rumus baru</option>
+        <option value="Usul penyesuaian UI">🎨 Usul penyesuaian UI</option><option value="Laporan rumus keliru">🐞 Laporkan rumus/hasil keliru</option>
+      </select>
+      <div class="field-label">Mode terkait</div>
+      <select id="dk-mode" class="field-input"></select>
+      <div id="dk-rate-wrap"><div class="field-label">Penilaian</div><div class="dk-stars" id="dk-stars"></div></div>
+      <div class="field-label">Judul singkat</div>
+      <input id="dk-title" class="field-input" type="text" maxlength="100" placeholder="Contoh: Tambah rumus bunga tunggal bertahap">
+      <div class="field-label">Isi pesan (rumus yang diusulkan, contoh soal, atau saran tampilan)</div>
+      <textarea id="dk-msg" class="field-input" rows="6" maxlength="2000" placeholder="Tulis sedetail mungkin..."></textarea>
+      <div class="field-label">Kontak (opsional)</div>
+      <input id="dk-contact" class="field-input" type="text" maxlength="120" placeholder="Email / username, bila ingin dihubungi">
+      <div class="dk-actions">
+        <button class="solve-btn" style="margin:0" onclick="dkSave()">💾 Simpan</button>
+        <button class="ta-mini" onclick="dkCopy()">📋 Salin</button>
+        <button class="ta-mini" onclick="dkDownload()">⬇ Unduh .txt</button>
+        <button class="ta-mini hidden" id="dk-dc" onclick="dkDiscord()">💬 Salin &amp; buka Discord</button>
+        <button class="ta-mini hidden" id="dk-mail" onclick="dkMail()">✉ Kirim email</button>
+        <button class="ta-mini hidden" id="dk-gh" onclick="dkGithub()">🐙 Buka di GitHub</button>
+      </div>
+      <div id="dk-status" class="ta-note"></div>
+      <div class="field-label" style="margin-top:20px">Masukan tersimpan di perangkat ini</div>
+      <div id="dk-list"></div>
+    </div>
+
+    <!-- MODE: BAHASA INDONESIA -->
+    <div id="mode-panel-bindo" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="ringkas" onclick="switchSub('bindo','ringkas')">Ringkas Teks</button>
+        <button class="subtab" data-sub="idepokok" onclick="switchSub('bindo','idepokok')">Ide Pokok</button>
+        <button class="subtab" data-sub="jenisteks" onclick="switchSub('bindo','jenisteks')">Jenis Teks</button>
+        <button class="subtab" data-sub="referensi" onclick="switchSub('bindo','referensi')">Referensi</button>
+      </div>
+      <div id="bindo-ringkas">
+        <div class="field-label">Teks / Materi</div>
+        <textarea id="bir-teks" class="field-input" rows="7" placeholder="Tempel paragraf di sini..."></textarea>
+        <div class="field-label">Jumlah Kalimat</div>
+        <input id="bir-jumlah" class="field-input" type="number" value="3">
+        <button class="solve-btn" onclick="solveRingkasTeks()">Ringkas</button>
+        <div id="bir-result" class="result-box"></div>
+      </div>
+      <div id="bindo-idepokok" class="hidden">
+        <div class="field-label">Paragraf</div>
+        <textarea id="bip-teks" class="field-input" rows="7" placeholder="Tempel paragraf..."></textarea>
+        <button class="solve-btn" onclick="solveIdePokok()">Analisis Ide Pokok</button>
+        <div id="bip-result" class="result-box"></div>
+      </div>
+      <div id="bindo-jenisteks" class="hidden">
+        <div class="field-label">Teks</div>
+        <textarea id="bjt-teks" class="field-input" rows="7" placeholder="Tempel teks..."></textarea>
+        <button class="solve-btn" onclick="solveJenisTeks()">Deteksi Jenis Teks</button>
+        <div id="bjt-result" class="result-box"></div>
+      </div>
+      <div id="bindo-referensi" class="hidden">
+        <input id="bindo-ref-search" class="field-input" type="text" placeholder="🔍 Cari..." oninput="filterReferensi()" style="margin-bottom:14px;">
+        <div id="bindo-ref-empty" class="hidden" style="text-align:center;color:#94a3b8;padding:12px;">Tidak ditemukan.</div>
+        <div class="bindo-card"><div class="bindo-card-title">Ide Pokok / Gagasan Utama</div><div class="bindo-card-body">Inti persoalan yang dibahas dalam sebuah paragraf. Biasanya termuat dalam satu kalimat yang disebut <b>kalimat utama</b>, sedangkan kalimat lain berfungsi sebagai <b>kalimat penjelas</b> yang merinci, mencontohkan, atau mendukung ide pokok tersebut.</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Paragraf Deduktif (Umum → Khusus)</div><div class="bindo-card-body"><b>Ide pokok terletak di awal paragraf</b>, lalu diikuti kalimat-kalimat penjelas yang lebih khusus/rinci.<br><span style="color:#a5a8e8;">Ciri-ciri: kalimat pertama bersifat umum &amp; menyeluruh, kalimat berikutnya berupa penjelasan, contoh, atau data pendukung.</span></div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Paragraf Induktif (Khusus → Umum)</div><div class="bindo-card-body"><b>Ide pokok terletak di akhir paragraf</b>, didahului oleh kalimat-kalimat khusus (contoh, data, rincian) yang mengerucut menjadi satu kesimpulan.<br><span style="color:#a5a8e8;">Ciri-ciri: sering diawali kata rujukan seperti "Contoh...", "Data menunjukkan...", dan diakhiri kata simpulan seperti "jadi", "dengan demikian", "oleh karena itu".</span></div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Paragraf Campuran (Umum → Khusus → Umum)</div><div class="bindo-card-body"><b>Ide pokok ada di awal, lalu ditegaskan/diulang lagi di akhir</b> paragraf, dengan kalimat penjelas di tengahnya.<br><span style="color:#a5a8e8;">Ciri-ciri: kalimat pertama dan kalimat terakhir memuat gagasan yang sama/serupa, kalimat terakhir biasanya berupa penegasan ulang, bukan sekadar kesimpulan baru.</span></div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Paragraf Ineratif (Khusus → Umum → Khusus)</div><div class="bindo-card-body"><b>Ide pokok terletak di tengah paragraf</b>, diapit oleh kalimat-kalimat penjelas di awal maupun di akhir.<br><span style="color:#a5a8e8;">Ciri-ciri: kalimat pembuka berupa pengantar/latar, kalimat inti muncul di tengah, lalu diikuti kalimat tambahan/penutup.</span></div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Paragraf Naratif/Deskriptif (Ide Pokok Menyebar)</div><div class="bindo-card-body">Semua kalimat kurang lebih sama pentingnya (menceritakan rangkaian peristiwa atau menggambarkan sesuatu secara rinci), sehingga <b>tidak ada satu kalimat utama yang eksplisit</b> — ide pokok harus disimpulkan sendiri dari keseluruhan paragraf.</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Tips Cepat Menemukan Ide Pokok</div><div class="bindo-card-body">1. Baca kalimat pertama dan terakhir dulu — sering di situ ide pokoknya.<br>2. Cari kata kunci yang diulang-ulang di beberapa kalimat.<br>3. Kalimat penjelas biasanya mengandung angka, contoh, atau kata seperti "misalnya", "contohnya", "yaitu".<br>4. Kalimat simpulan biasanya diawali "jadi", "dengan demikian", "oleh karena itu", "kesimpulannya".</div></div>
+      </div>
+    </div>
+
+    <!-- MODE: BAHASA INGGRIS (Kamus dipindah ke mode tersendiri!) -->
+    <div id="mode-panel-binggris" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="ringkas" onclick="switchSub('binggris','ringkas')">Text Summary</button>
+        <button class="subtab" data-sub="idepokok" onclick="switchSub('binggris','idepokok')">Main Idea</button>
+        <button class="subtab" data-sub="tenses" onclick="switchSub('binggris','tenses')">Tenses</button>
+        <button class="subtab" data-sub="grammar" onclick="switchSub('binggris','grammar')">Grammar</button>
+        <button class="subtab" data-sub="gaul" onclick="switchSub('binggris','gaul')">Cara Baca Gaul</button>
+        <button class="subtab" data-sub="singkatan" onclick="switchSub('binggris','singkatan')">Singkatan Chat</button>
+      </div>
+      <div id="binggris-ringkas">
+        <div class="field-label">Text</div>
+        <textarea id="big-teks" class="field-input" rows="7" placeholder="Paste your English text..."></textarea>
+        <div class="field-label">Number of Sentences</div>
+        <input id="big-jumlah" class="field-input" type="number" value="3">
+        <button class="solve-btn" onclick="solveRingkasTeksEN()">Summarize</button>
+        <div id="big-result" class="result-box"></div>
+      </div>
+      <div id="binggris-idepokok" class="hidden">
+        <div class="field-label">Paragraph</div>
+        <textarea id="bigi-teks" class="field-input" rows="7" placeholder="Paste English paragraph..."></textarea>
+        <button class="solve-btn" onclick="solveIdePokokEN()">Analyze Main Idea</button>
+        <div id="bigi-result" class="result-box"></div>
+      </div>
+      <div id="binggris-tenses" class="hidden">
+        <input id="bigt-search" class="field-input" type="text" placeholder="🔍 Cari tenses..." oninput="filterTenses()" style="margin-bottom:14px;">
+        <div id="bigt-empty" class="hidden" style="color:#64748b;font-size:13.5px;padding:20px 0;text-align:center;">Tidak ditemukan.</div>
+        <div class="bindo-card"><div class="bindo-card-title">Simple Present</div><div class="bindo-card-body">S + V1 (s/es) — <i>She reads every day.</i> (Kebiasaan / Fakta)</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Present Continuous</div><div class="bindo-card-body">S + is/am/are + V-ing — <i>They are studying now.</i> (Sedang berlangsung)</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Simple Past</div><div class="bindo-card-body">S + V2 — <i>He visited Bali last year.</i> (Masa lalu spesifik)</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Simple Future</div><div class="bindo-card-body">S + will + V1 — <i>I will call you tomorrow.</i> (Rencana masa depan)</div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Present Perfect</div><div class="bindo-card-body">S + have/has + V3 — <i>I have finished.</i> (Sudah terjadi &amp; masih relevan)</div></div>
+      </div>
+      <div id="binggris-grammar" class="hidden">
+        <input id="bigg-search" class="field-input" type="text" placeholder="🔍 Cari grammar..." oninput="filterGrammar()" style="margin-bottom:14px;">
+        <div id="bigg-empty" class="hidden" style="color:#64748b;font-size:13.5px;padding:20px 0;text-align:center;">Tidak ditemukan.</div>
+        <div class="bindo-card"><div class="bindo-card-title">Passive Voice</div><div class="bindo-card-body">S + to be + V3 (+ by...) — <i>A letter was written by her.</i></div></div>
+        <div class="bindo-card"><div class="bindo-card-title">Conditional Types 0, 1, 2, 3</div><div class="bindo-card-body">Pengandaian ilmiah (Type 0), kemungkinan nyata (Type 1), khayalan saat ini (Type 2), penyesalan masa lalu (Type 3).</div></div>
+      </div>
+      <div id="binggris-gaul" class="hidden">
+        <input id="bigs-search" class="field-input" type="text" placeholder="🔍 Cari gaya santai..." oninput="filterGaul()" style="margin-bottom:14px;">
+        <div id="bigs-empty" class="hidden" style="color:#64748b;font-size:13.5px;padding:20px 0;text-align:center;">Tidak ditemukan.</div>
+        <div id="bigs-cards">
+          <div class="bindo-card gaul-card"><div class="bindo-card-title">Gonna / Wanna / Gotta</div><div class="bindo-card-body">Going to (akan) / Want to (ingin) / Got to (harus).</div></div>
+          <div class="bindo-card gaul-card"><div class="bindo-card-title">Dunno / Lemme / Gimme</div><div class="bindo-card-body">Don't know (gak tau) / Let me (biar aku) / Give me (kasih aku).</div></div>
+        </div>
+      </div>
+      <div id="binggris-singkatan" class="hidden">
+        <input id="bigch-search" class="field-input" type="text" placeholder="🔍 Cari singkatan chat (IDK, TBH, FR)..." oninput="filterSingkatan()" style="margin-bottom:14px;">
+        <div id="bigch-empty" class="hidden" style="color:#64748b;font-size:13.5px;padding:20px 0;text-align:center;">Tidak ditemukan.</div>
+        <div id="bigch-container"></div>
+      </div>
+    </div>
+
+    <!-- ============ MODE: KAMUS & TRANSLATE (DEDIKASI KHUSUS DI NAVIGASI BAHASA) ============ -->
+    <div id="mode-panel-kamus" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="translate" onclick="switchSub('kamus','translate')">🔁 Translate</button>
+        <button class="subtab" data-sub="database" onclick="switchSub('kamus','database')">📚 Jelajah Kosakata</button>
+        <button class="subtab" data-sub="tambah" onclick="switchSub('kamus','tambah')">➕ Tambah Kosakata</button>
+      </div>
+
+      <!-- SUBTAB: TRANSLATE -->
+      <div id="kamus-translate">
+        <div class="formula-hint">Penerjemah multibahasa kosmik dengan database kosakata deduplikasi. Sistem mencocokkan frasa terpanjang secara akurat.</div>
+        <div class="row2">
+          <div>
+            <div class="field-label">Bahasa Tujuan</div>
+            <select id="kamus-lang-select" class="field-input" onchange="onKamusLangChange()">
+              <option value="indonesia">🇮🇩 Indonesia (English ➔ ID)</option>
+              <option value="inggris">🇬🇧 Inggris (Chat &amp; Slang ➔ EN)</option>
+              <option value="jepang">🇯🇵 Jepang (Romaji/Arti ➔ JP)</option>
+              <option value="rusia">🇷🇺 Rusia (Latin/Arti ➔ RU)</option>
+              <option value="china">🇨🇳 China (Pinyin/Arti ➔ ZH)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-label" style="margin-top:14px;">Teks / Frasa yang Ingin Diterjemahkan</div>
+        <textarea id="kamus-input-text" class="field-input" rows="4" placeholder="Ketik kata atau kalimat di sini (contoh: hello how are you, idk i wanna eat, arigatou, privet, ni hao)..."></textarea>
+
+        <button class="solve-btn" onclick="executeTranslate()">🔁 Terjemahkan</button>
+        <div id="kamus-translate-result" class="result-box"></div>
+      </div>
+
+      <!-- SUBTAB: JELAJAH DATABASE -->
+      <div id="kamus-database" class="hidden">
+        <div class="formula-hint">Daftar lengkap kosakata yang sudah diverifikasi (100% bebas duplikat).</div>
+        <div class="row2" style="margin-top:10px;">
+          <div>
+            <select id="kamus-db-lang-filter" class="field-input" onchange="renderKamusDatabaseView()">
+              <option value="all">🌐 Semua Bahasa</option>
+              <option value="indonesia">🇮🇩 Indonesia</option>
+              <option value="inggris">🇬🇧 Inggris (Slang &amp; Singkatan)</option>
+              <option value="jepang">🇯🇵 Jepang</option>
+              <option value="rusia">🇷🇺 Rusia</option>
+              <option value="china">🇨🇳 China</option>
+            </select>
+          </div>
+          <div>
+            <input id="kamus-db-search" class="field-input" type="text" placeholder="🔍 Cari kata / arti..." oninput="renderKamusDatabaseView()">
+          </div>
+        </div>
+        <div id="kamus-db-summary" style="font-size:12px;color:#94a3b8;margin:10px 0 6px 0;"></div><button type="button" class="solve-btn" onclick="downloadUserDictionaryBackup()">⬇ Cadangkan kamus buatan saya</button><label class="formula-hint">Muat kamus dari cadangan: <input type="file" accept=".json,application/json" onchange="importUserDictionaryBackup(event)"></label><div id="dictionary-persistence-status" class="formula-hint" aria-live="polite">Kamus buatan akan disimpan otomatis.</div>
+        <div id="kamus-db-list" style="margin-top:10px;max-height:360px;overflow-y:auto;"></div>
+      </div>
+
+      <!-- SUBTAB: TAMBAH KOSAKATA -->
+      <div id="kamus-tambah" class="hidden">
+        <div class="formula-hint">Tambah pasangan kata sendiri. Sistem otomatis mencegah duplikasi (case-insensitive &amp; trimmed).</div>
+        <div class="field-label">Pilih Bahasa</div>
+        <select id="kamus-add-lang" class="field-input">
+          <option value="indonesia">🇮🇩 Indonesia</option>
+          <option value="inggris">🇬🇧 Inggris</option>
+          <option value="jepang">🇯🇵 Jepang</option>
+          <option value="rusia">🇷🇺 Rusia</option>
+          <option value="china">🇨🇳 China</option>
+        </select>
+        <div class="field-label">Kosakata Baru</div>
+        <textarea id="kamus-add-input" class="field-input" rows="3" placeholder="Format: frasa = terjemahan, pisahkan dengan koma&#10;Contoh: galaxy = galaksi, star = bintang, spaceship = pesawat antariksa"></textarea>
+        <button class="solve-btn" onclick="handleAddCustomKamus()">➕ Daftarkan Kosakata</button>
+        <div id="kamus-add-status" class="result-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: BAHASA JEPANG -->
+    <div id="mode-panel-bjepang" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="hiragana" onclick="switchSub('bjepang','hiragana')">Hiragana</button>
+        <button class="subtab" data-sub="katakana" onclick="switchSub('bjepang','katakana')">Katakana</button>
+        <button class="subtab" data-sub="kanji" onclick="switchSub('bjepang','kanji')">Kanji</button>
+        <button class="subtab" data-sub="seharihari" onclick="switchSub('bjepang','seharihari')">Kata Sehari-hari</button>
+      </div>
+      <div id="bjepang-hiragana">
+        <input id="bjh-search" class="field-input" type="text" placeholder="🔍 Cari kana/romaji..." oninput="filterKana('h')" style="margin-bottom:14px;">
+        <div id="bjh-empty" class="hidden" style="color:#64748b;font-size:13.5px;padding:20px 0;text-align:center;">Tidak ditemukan.</div>
+        <div id="bjh-container"></div>
+      </div>
+      <div id="bjepang-katakana" class="hidden">
+        <input id="bjk-search" class="field-input" type="text" placeholder="🔍 Cari katakana/romaji..." oninput="filterKana('k')" style="margin-bottom:14px;">
+        <div id="bjk-empty" class="hidden" style="color:#64748b;font-size:13.5px;padding:20px 0;text-align:center;">Tidak ditemukan.</div>
+        <div id="bjk-container"></div>
+      </div>
+      <div id="bjepang-kanji" class="hidden">
+        <input id="bjkj-search" class="field-input" type="text" placeholder="🔍 Cari kanji/arti..." oninput="filterKanji()" style="margin-bottom:14px;">
+        <div id="bjkj-empty" class="hidden" style="color:#64748b;font-size:13.5px;padding:20px 0;text-align:center;">Tidak ditemukan.</div>
+        <div id="bjkj-container"></div>
+      </div>
+      <div id="bjepang-seharihari" class="hidden">
+        <input id="bjsh-search" class="field-input" type="text" placeholder="🔍 Cari kata harian (formal / santai)..." oninput="filterSeharihari()" style="margin-bottom:14px;">
+        <div id="bjsh-empty" class="hidden" style="color:#64748b;font-size:13.5px;padding:20px 0;text-align:center;">Tidak ditemukan.</div>
+        <div id="bjsh-container"></div>
+      </div>
+    </div>
+
+    <!-- MODE: IPS (EKONOMI) -->
+    <div id="mode-panel-ips" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="pendapatan" onclick="switchSub('ips','pendapatan')">Pendapatan Nasional</button>
+        <button class="subtab" data-sub="inflasi" onclick="switchSub('ips','inflasi')">Inflasi</button>
+        <button class="subtab" data-sub="elastisitas" onclick="switchSub('ips','elastisitas')">Elastisitas</button>
+        <button class="subtab" data-sub="koperasi" onclick="switchSub('ips','koperasi')">Koperasi (SHU)</button>
+      </div>
+      <div id="ips-pendapatan">
+        <div class="formula-hint">Pendapatan Nasional metode pengeluaran: Y = C + I + G + (X − M)</div>
+        <div class="field-label">Konsumsi (C)</div><input id="ipn-c" class="field-input" type="number" placeholder="cth: 500000">
+        <div class="field-label">Investasi (I)</div><input id="ipn-i" class="field-input" type="number" placeholder="cth: 200000">
+        <div class="field-label">Pengeluaran Pemerintah (G)</div><input id="ipn-g" class="field-input" type="number" placeholder="cth: 150000">
+        <div class="row2">
+          <div><div class="field-label">Ekspor (X)</div><input id="ipn-x" class="field-input" type="number" placeholder="cth: 80000"></div>
+          <div><div class="field-label">Impor (M)</div><input id="ipn-m" class="field-input" type="number" placeholder="cth: 60000"></div>
+        </div>
+        <div class="field-label">Jumlah Penduduk (opsional, untuk per kapita)</div>
+        <input id="ipn-pop" class="field-input" type="number" placeholder="cth: 1000">
+        <button class="solve-btn" onclick="solvePendapatanNasional()">Hitung</button>
+        <div id="ipn-result" class="result-box"></div>
+        <button id="ipn-steps-toggle" class="steps-toggle" onclick="toggleSteps('ipn-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ipn-steps" class="steps-box"></div>
+      </div>
+      <div id="ips-inflasi" class="hidden">
+        <div class="formula-hint">Laju inflasi = (IHK sekarang − IHK sebelumnya) ÷ IHK sebelumnya × 100%</div>
+        <div class="field-label">IHK Sebelumnya</div><input id="ipi-lama" class="field-input" type="number" placeholder="cth: 110">
+        <div class="field-label">IHK Sekarang</div><input id="ipi-baru" class="field-input" type="number" placeholder="cth: 121">
+        <button class="solve-btn" onclick="solveInflasi()">Hitung</button>
+        <div id="ipi-result" class="result-box"></div>
+        <button id="ipi-steps-toggle" class="steps-toggle" onclick="toggleSteps('ipi-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ipi-steps" class="steps-box"></div>
+      </div>
+      <div id="ips-elastisitas" class="hidden">
+        <div class="formula-hint">Elastisitas E = (%ΔQ) ÷ (%ΔP)</div>
+        <div class="field-label">Jenis</div>
+        <select id="ipe-jenis" class="field-input">
+          <option value="permintaan">Elastisitas Permintaan</option>
+          <option value="penawaran">Elastisitas Penawaran</option>
+        </select>
+        <div class="row2">
+          <div><div class="field-label">Harga Awal (P₁)</div><input id="ipe-p1" class="field-input" type="number" placeholder="cth: 1000"></div>
+          <div><div class="field-label">Harga Akhir (P₂)</div><input id="ipe-p2" class="field-input" type="number" placeholder="cth: 1200"></div>
+        </div>
+        <div class="row2">
+          <div><div class="field-label">Jumlah Awal (Q₁)</div><input id="ipe-q1" class="field-input" type="number" placeholder="cth: 50"></div>
+          <div><div class="field-label">Jumlah Akhir (Q₂)</div><input id="ipe-q2" class="field-input" type="number" placeholder="cth: 40"></div>
+        </div>
+        <button class="solve-btn" onclick="solveElastisitas()">Hitung</button>
+        <div id="ipe-result" class="result-box"></div>
+        <button id="ipe-steps-toggle" class="steps-toggle" onclick="toggleSteps('ipe-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ipe-steps" class="steps-box"></div>
+      </div>
+      <div id="ips-koperasi" class="hidden">
+        <div class="field-label">Total SHU Koperasi</div>
+        <input id="ipk-total" class="field-input" type="number" placeholder="cth: 20000000">
+        <div class="row2">
+          <div><div class="field-label">% Jasa Modal</div><input id="ipk-persenmodal" class="field-input" type="number" placeholder="cth: 30" oninput="checkPersenSHU()"></div>
+          <div><div class="field-label">% Jasa Usaha</div><input id="ipk-persenusaha" class="field-input" type="number" placeholder="cth: 40" oninput="checkPersenSHU()"></div>
+        </div>
+        <div id="ipk-persen-warning"></div>
+        <div class="field-label">Simpanan Anggota</div><input id="ipk-simpanan" class="field-input" type="number" placeholder="cth: 1000000">
+        <div class="field-label">Total Simpanan Seluruh Anggota</div><input id="ipk-totalsimpanan" class="field-input" type="number" placeholder="cth: 50000000">
+        <div class="field-label">Jasa Usaha (Transaksi) Anggota</div><input id="ipk-usaha" class="field-input" type="number" placeholder="cth: 2000000">
+        <div class="field-label">Total Jasa Usaha Seluruh Anggota</div><input id="ipk-totalusaha" class="field-input" type="number" placeholder="cth: 80000000">
+        <button class="solve-btn" onclick="solveKoperasiSHU()">Hitung</button>
+        <div id="ipk-result" class="result-box"></div>
+        <button id="ipk-steps-toggle" class="steps-toggle" onclick="toggleSteps('ipk-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="ipk-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+    <!-- MODE: GEOGRAFI -->
+    <div id="mode-panel-geografi" class="hidden">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="skala" onclick="switchSub('geografi','skala')">Skala Peta</button>
+        <button class="subtab" data-sub="kepadatan" onclick="switchSub('geografi','kepadatan')">Kepadatan Penduduk</button>
+        <button class="subtab" data-sub="pertumbuhan" onclick="switchSub('geografi','pertumbuhan')">Pertumbuhan Penduduk</button>
+        <button class="subtab" data-sub="waktu" onclick="switchSub('geografi','waktu')">Selisih Waktu</button>
+      </div>
+      <div id="geografi-skala">
+        <div class="formula-hint">Skala = Jarak Peta ÷ Jarak Sebenarnya. Kosongkan tepat satu kolom yang dicari.</div>
+        <div class="field-label">Jarak Peta (cm)</div><input id="geosk-jp" class="field-input" type="number" placeholder="cth: 5">
+        <div class="field-label">Jarak Sebenarnya (km)</div><input id="geosk-js" class="field-input" type="number" placeholder="cth: 10">
+        <div class="field-label">Skala (1 : n) — isi nilai n saja</div><input id="geosk-skala" class="field-input" type="number" placeholder="cth: 200000">
+        <button class="solve-btn" onclick="solveSkalaPeta()">Hitung</button>
+        <div id="geosk-result" class="result-box"></div>
+        <button id="geosk-steps-toggle" class="steps-toggle" onclick="toggleSteps('geosk-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="geosk-steps" class="steps-box"></div>
+      </div>
+      <div id="geografi-kepadatan" class="hidden">
+        <div class="formula-hint">Kepadatan Penduduk = Jumlah Penduduk ÷ Luas Wilayah</div>
+        <div class="field-label">Jumlah Penduduk (jiwa)</div><input id="geokp-penduduk" class="field-input" type="number" placeholder="cth: 250000">
+        <div class="field-label">Luas Wilayah (km²)</div><input id="geokp-luas" class="field-input" type="number" placeholder="cth: 500">
+        <button class="solve-btn" onclick="solveKepadatanPenduduk()">Hitung</button>
+        <div id="geokp-result" class="result-box"></div>
+        <button id="geokp-steps-toggle" class="steps-toggle" onclick="toggleSteps('geokp-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="geokp-steps" class="steps-box"></div>
+      </div>
+      <div id="geografi-pertumbuhan" class="hidden">
+        <div class="formula-hint">Pertumbuhan = (Lahir − Mati) + (Datang − Pindah). Angka = (Pertumbuhan ÷ Penduduk) × 1000‰</div>
+        <div class="field-label">Penduduk Awal</div><input id="geopp-penduduk" class="field-input" type="number" placeholder="cth: 100000">
+        <div class="row2">
+          <div><div class="field-label">Kelahiran</div><input id="geopp-lahir" class="field-input" type="number" placeholder="cth: 2000"></div>
+          <div><div class="field-label">Kematian</div><input id="geopp-mati" class="field-input" type="number" placeholder="cth: 800"></div>
+        </div>
+        <div class="row2">
+          <div><div class="field-label">Migrasi Masuk</div><input id="geopp-datang" class="field-input" type="number" placeholder="cth: 500"></div>
+          <div><div class="field-label">Migrasi Keluar</div><input id="geopp-pindah" class="field-input" type="number" placeholder="cth: 300"></div>
+        </div>
+        <button class="solve-btn" onclick="solvePertumbuhanPenduduk()">Hitung</button>
+        <div id="geopp-result" class="result-box"></div>
+        <button id="geopp-steps-toggle" class="steps-toggle" onclick="toggleSteps('geopp-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="geopp-steps" class="steps-box"></div>
+      </div>
+      <div id="geografi-waktu" class="hidden">
+        <div class="formula-hint">Setiap 15° bujur = 1 jam (1° = 4 menit). Nilai negatif = Bujur Barat (BB), positif = Bujur Timur (BT).</div>
+        <div class="row2">
+          <div><div class="field-label">Bujur Tempat A (°)</div><input id="geowk-bujurA" class="field-input" type="number" placeholder="cth: 105"></div>
+          <div><div class="field-label">Bujur Tempat B (°)</div><input id="geowk-bujurB" class="field-input" type="number" placeholder="cth: 135"></div>
+        </div>
+        <div class="field-label">Jam di Tempat A (format 24 jam JJ:MM, opsional)</div>
+        <input id="geowk-jamA" class="field-input" type="text" placeholder="cth: 08:00">
+        <button class="solve-btn" onclick="solveSelisihWaktu()">Hitung</button>
+        <div id="geowk-result" class="result-box"></div>
+        <button id="geowk-steps-toggle" class="steps-toggle" onclick="toggleSteps('geowk-steps')">📖 Lihat cara penyelesaian lengkap</button>
+        <div id="geowk-steps" class="steps-box"></div>
+      </div>
+    </div>
+
+  </div>
+  <!-- VIEW: RIWAYAT -->
+  <div id="view-history" class="view hidden">
+    <div class="history-header">
+      <h3>Riwayat Perhitungan</h3>
+      <button class="clear-history-btn" onclick="clearHistory()">Hapus Semua</button>
+    </div>
+    <div id="history-list">
+      <div class="history-empty">Belum ada riwayat perhitungan.</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="assets/js/app/01-core-state.js"></script>
+<script src="assets/js/app/02-storage-notes.js"></script>
+<script src="assets/js/app/03-ui-animation-settings.js"></script>
+<script src="assets/js/app/04-calculator.js"></script>
+<script src="assets/js/app/05-solvers-math.js"></script>
+<script src="assets/js/app/06-solvers-science.js"></script>
+<script src="assets/js/app/07-informatika-editor.js"></script>
+<script src="assets/js/app/08-text-number-tool.js"></script>
+<script src="assets/js/app/09-support-developer.js"></script>
+<script src="assets/js/app/10-language-tools.js"></script>
+<script src="assets/js/app/11-calculus-social.js"></script>
+<script src="assets/js/app/12-initial-render.js"></script>
+<script src="assets/js/app/13-planet-animation.js"></script>
+<script src="assets/js/app/14-haptic-tactile.js"></script>
+<script src="assets/js/app/15-solver-overrides.js"></script>
+<script src="assets/js/app/16-kamus-engine.js"></script>
+<script src="assets/js/app/17-window-exports.js"></script>
+<script src="assets/js/app/18-bootstrap.js"></script>
+<script src="assets/js/ext/clock-fps-settings.js"></script>
+<script src="assets/js/ext/glass-select.js"></script>
+</body>
+</html>
